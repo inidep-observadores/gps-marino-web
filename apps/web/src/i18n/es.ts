@@ -485,6 +485,9 @@ export default {
       timeline: 'Hora en la derrota',
     },
   },
+  update: {
+    pending: 'Hay una versión nueva de la app. Se instalará sola cuando termines de grabar o cierres el formulario.',
+  },
   install: {
     title: 'Instala GPS Marino',
     description: 'Úsala como una app más de tu teléfono: se abre desde la pantalla de inicio y sigue funcionando sin conexión.',

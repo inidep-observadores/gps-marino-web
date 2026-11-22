@@ -19,7 +19,8 @@ export default defineConfig({
     vue(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // `prompt`: el service worker nuevo espera; `stores/appUpdate.ts` lo activa (y recarga) cuando es seguro.
+      registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
         name: 'GPS Marino',

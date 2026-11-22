@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import { startPwaInstall } from './composables/usePwaInstall'
 import { i18n } from './i18n'
+import { useAppUpdateStore } from './stores/appUpdate'
 import { useDatabaseStore } from './stores/database'
 import { useGpsStore } from './stores/gps'
 import { useLayersStore } from './stores/layers'
@@ -73,3 +74,6 @@ if (import.meta.env.DEV) {
 }
 
 app.mount('#app')
+
+// Busca versiones nuevas de la app y las instala sola cuando es seguro (solo con service worker: producción).
+if (import.meta.env.PROD) useAppUpdateStore().start()

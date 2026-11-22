@@ -484,6 +484,9 @@ const en: Messages<typeof es> = {
       timeline: 'Time in the track',
     },
   },
+  update: {
+    pending: 'A new version of the app is ready. It will install itself when you finish recording or close the form.',
+  },
   install: {
     title: 'Install GPS Marino',
     description: 'Use it like any other app on your phone: it opens from the home screen and keeps working offline.',
