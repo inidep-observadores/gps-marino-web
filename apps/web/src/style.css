@@ -3,7 +3,7 @@
 @import '@fontsource-variable/geist-mono/wght.css';
 
 /*
- * Sistema de diseño de GPS Marino (portado de Drone Forecast)
+ * Sistema de diseño de Kit a Bordo (portado de Drone Forecast)
  * -----------------------------------------------------------
  * 1. Tokens crudos por tema (`--ds-*`) en :root (claro), [data-theme=dark] y [data-theme=night] (puente de noche).
  * 2. `@theme inline` los expone como utilidades de Tailwind (bg-surface, text-ink, border-line...).

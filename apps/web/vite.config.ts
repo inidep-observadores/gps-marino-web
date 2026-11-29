@@ -23,9 +23,9 @@ export default defineConfig({
       registerType: 'prompt',
       includeAssets: ['icon.svg', 'apple-touch-icon-180x180.png'],
       manifest: {
-        name: 'GPS Marino',
-        short_name: 'GPS Marino',
-        description: 'GPS y registro de ubicaciones a bordo. Funciona sin conexión.',
+        name: 'Kit a Bordo',
+        short_name: 'Kit a Bordo',
+        description: 'Herramientas de a bordo: GPS, mapa, derrotas, brújula y cubicación. Funciona sin conexión.',
         lang: 'es',
         theme_color: '#0b0e13',
         background_color: '#0b0e13',
@@ -44,7 +44,7 @@ export default defineConfig({
         navigateFallback: '/index.html',
         // App shell completo, incluida la base SQLite (wasm), las fuentes y las capas base (GeoJSON), para abrir
         // sin conexión desde el primer uso.
-        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,wasm,geojson}'],
+        globPatterns: ['**/*.{js,css,html,svg,png,jpg,woff2,wasm,geojson,pdf}'],
         globIgnores: [
           '**/*-{cyrillic,cyrillic-ext,greek,greek-ext,vietnamese}-*.woff2',
           // sqlite-wasm emite estos workers para otros modos (Worker1, VFS `opfs`); la app usa `opfs-sahpool` en su propio worker.
@@ -116,6 +116,7 @@ export default defineConfig({
   ],
   test: {
     environment: 'node',
-    include: ['tests/**/*.test.ts'],
+    // Las pruebas del PDF del manual son .js: usan los scripts .mjs de `scripts/manual-pdf`
+    include: ['tests/**/*.test.{ts,js}'],
   },
 })

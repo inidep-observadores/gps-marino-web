@@ -13,7 +13,7 @@ export interface NavItem {
 
 /** Secciones principales (las tres pestañas de la app Flutter, derrotas y herramientas), compartidas por la barra inferior y las pestañas. */
 /** Herramientas que se abren desde la pestaña "Herramientas". */
-export const TOOL_VIEWS: ViewId[] = ['converter', 'beaufort', 'cubicador']
+export const TOOL_VIEWS: ViewId[] = ['compass', 'converter', 'beaufort', 'cubicador']
 
 export function isCurrentNav(item: NavItem, view: ViewId): boolean {
   return item.id === view || (item.also?.includes(view) ?? false)

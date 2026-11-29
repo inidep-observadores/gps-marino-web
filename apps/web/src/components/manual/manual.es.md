@@ -1,8 +1,10 @@
 # Manual de uso
 
-**GPS Marino** es una herramienta para trabajar a bordo de un buque pesquero: muestra la **posición, la velocidad y el rumbo**, guarda **ubicaciones**, guía hasta un destino, dibuja el **mapa** con sus áreas y el **viento**, graba **derrotas**, convierte unidades y **cubica pozos** en 3D.
+**Kit a Bordo** (en inglés, *Onboard Tools*) reúne herramientas para trabajar a bordo de un buque pesquero: muestra la **posición, la velocidad y el rumbo**, guarda **ubicaciones**, guía hasta un destino, dibuja el **mapa** con sus áreas y el **viento**, graba **derrotas**, convierte unidades y **cubica pozos** en 3D.
 
-Se usa desde el teléfono, la tablet o la computadora, **también sin Internet**. Este manual explica todo desde cero. Al abrirlo se muestra el capítulo de la pantalla en la que estás; con **Índice** se vuelve al principio.
+Se usa desde el teléfono, la tablet o la computadora, **también sin Internet**. Este manual explica todo desde cero.
+
+> **Dónde leer este manual:** dentro de la app, con el botón **?** de arriba a la derecha (o la tecla **F1**), que lo abre en el capítulo de la pantalla en la que estás. Desde ahí, el botón **PDF** descarga esta misma versión para leerla o imprimirla.
 
 ## Índice
 
@@ -16,7 +18,7 @@ Se usa desde el teléfono, la tablet o la computadora, **también sin Internet**
 8. [Capas, mapas sin conexión y configuración](#8-capas-mapas-sin-conexión-y-configuración)
 9. [Viento y pronóstico](#9-viento-y-pronóstico)
 10. [Derrotas](#10-derrotas)
-11. [Herramientas: Conversor y Beaufort](#11-herramientas-conversor-y-beaufort)
+11. [Herramientas: Brújula, Conversor y Beaufort](#11-herramientas-brújula-conversor-y-beaufort)
 12. [Cubicador: primeros pasos](#12-cubicador-primeros-pasos)
 13. [Cubicador: buques, pozos y factor de captura](#13-cubicador-buques-pozos-y-factor-de-captura)
 14. [Cubicador: figuras y piezas](#14-cubicador-figuras-y-piezas)
@@ -39,7 +41,7 @@ Se usa desde el teléfono, la tablet o la computadora, **también sin Internet**
 | **Ubicaciones** | La lista de posiciones guardadas: buscarlas, editarlas, exportarlas y respaldarlas |
 | **Mapa** | El buque, las ubicaciones, las áreas, el viento, la medición de distancias y la grabación de derrotas |
 | **Derrotas** | Los recorridos grabados o importados, con reproducción en el mapa |
-| **Herramientas** | Conversor de unidades, escala de Beaufort y Cubicador de pozos |
+| **Herramientas** | Brújula, conversor de unidades, escala de Beaufort y Cubicador de pozos |
 
 ### Sin Internet y sin cuentas
 
@@ -108,7 +110,9 @@ En **Ajustes** se elige **Sistema**, **Claro** (para leer a pleno sol), **Oscuro
 
 ### Cómo usar este manual
 
-Escribe en **Buscar en el manual** lo que necesites; no hace falta poner acentos ni mayúsculas. Aparecen los apartados donde se menciona: toca uno para ir directo, con las palabras marcadas, y **Volver a los resultados** para ver los demás.
+Escribe en **Buscar**, arriba, lo que necesites; no hace falta poner acentos ni mayúsculas. Aparecen los apartados donde se menciona: toca uno para ir directo, con las palabras marcadas, y **Volver a los resultados** para ver los demás.
+
+El botón **PDF** descarga el manual completo, para leerlo o imprimirlo. También funciona sin conexión.
 
 ## 4. Datos GPS y registro de posiciones
 
@@ -371,9 +375,32 @@ Si el GPS se apaga, la derrota se cierra. Con la pantalla apagada no se registra
 
 En el mapa aparece un reproductor: **reproducir y pausar**, un deslizador para moverse en el tiempo, **−** y **+** para la velocidad, **seguir al buque** y cerrar. Muestra la posición, la velocidad y el rumbo de cada instante; lo recorrido se ve continuo y lo que falta, punteado.
 
-## 11. Herramientas: Conversor y Beaufort
+## 11. Herramientas: Brújula, Conversor y Beaufort
 
-La pestaña **Herramientas** reúne el conversor, la escala de Beaufort y el [Cubicador](#12-cubicador-primeros-pasos).
+La pestaña **Herramientas** reúne la brújula, el conversor, la escala de Beaufort y el [Cubicador](#12-cubicador-primeros-pasos).
+
+### Brújula
+
+Usa el **sensor magnético** del teléfono para mostrar hacia dónde apunta su parte de arriba. Funciona sin Internet y sin GPS.
+
+<img src="img/brujula.jpg" alt="La brújula con el rumbo, la rosa, el nivel de burbuja y un rumbo fijado" width="300">
+
+En iPhone y iPad, toca **Activar brújula** y acepta el acceso a los sensores. Las computadoras suelen no tener sensor: la pantalla dice **Sin sensor**.
+
+| En la pantalla | Qué es |
+| :--- | :--- |
+| **Número grande** | El rumbo de 000° a 359° y el punto cardinal, respecto del **norte magnético** |
+| **Rosa** | Gira bajo la marca fija de arriba, como un compás de a bordo |
+| **Burbuja del centro** | Un nivel: con el teléfono horizontal queda en el centro y cambia de color |
+| **Fijar rumbo** | Guarda el rumbo actual como referencia (una marcación o un rumbo a mantener) y dice cuántos grados girar a babor o a estribor |
+| **Al destino** | Con el GPS activo y una [ruta](#5-navegación-y-rutas), el rumbo hacia el próximo punto |
+| **Sobre el fondo (GPS)** | Con el buque en movimiento, el rumbo que informa el GPS |
+
+En la rosa, el rumbo fijado es un **triángulo**, el destino un **círculo** y el rumbo del GPS un **rombo**.
+
+El estado, arriba a la izquierda, avisa si conviene **nivelar el teléfono** o **calibrar el sensor** (moviéndolo en el aire en forma de ocho). La pantalla se mantiene encendida mientras la brújula está a la vista.
+
+> **Es solo una referencia.** No reemplaza el compás del buque: el acero del casco, los motores, los parlantes y los imanes desvían el sensor, a veces muchos grados. No corrige la declinación magnética, así que puede diferir del rumbo del GPS y de la carta.
 
 ### Conversor
 
@@ -439,7 +466,7 @@ El piso de la cuadrícula es la altura 0. El punto donde se cruzan los ejes es e
 
 ### Abrir el Cubicador
 
-Está en la pestaña **Herramientas** de GPS Marino, en la tarjeta **Cubicador**. La primera vez no hay datos: toca **Crear un buque** para empezar, o **Importar copia** si traes los pozos de otra parte (ver el [capítulo 18](#18-copias-de-seguridad-y-datos)).
+Está en la pestaña **Herramientas** de Kit a Bordo, en la tarjeta **Cubicador**. La primera vez no hay datos: toca **Crear un buque** para empezar, o **Importar copia** si traes los pozos de otra parte (ver el [capítulo 18](#18-copias-de-seguridad-y-datos)).
 
 La disposición cambia según el tamaño de la pantalla, pero las funciones son las mismas.
 
@@ -838,7 +865,7 @@ Si la copia trae el Cubicador, la misma elección vale para sus buques y pozos.
 El **.cubi** es el respaldo de la app Cubicador. En **Buque · Pozo → Copias y archivos**:
 
 - **Exportar .cubi** crea un archivo que la app Cubicador puede restaurar.
-- **Importar archivo** lee un `.cubi` (también de versiones anteriores) o una copia ZIP de GPS Marino.
+- **Importar archivo** lee un `.cubi` (también de versiones anteriores) o una copia ZIP de Kit a Bordo.
 
 Al importar eliges:
 
@@ -913,6 +940,9 @@ Revisa que el permiso esté dado y la ubicación del dispositivo activada. Bajo 
 
 **La posición dejó de actualizarse.**
 La pantalla se apagó o la app quedó en segundo plano: el navegador pausa el GPS hasta que vuelvas.
+
+**La brújula dice "Sin sensor" o marca mal.**
+Sin sensor magnético no hay brújula. Si marca mal, aléjate del metal y de imanes, quita las fundas magnéticas y mueve el teléfono en forma de ocho.
 
 **El mapa se ve vacío sin conexión.**
 Esa zona no estaba guardada. Se siguen viendo las costas, las áreas, el buque y las ubicaciones.

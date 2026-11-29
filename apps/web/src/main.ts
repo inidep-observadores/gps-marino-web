@@ -28,6 +28,7 @@ watch(
   (locale) => {
     i18n.global.locale.value = locale
     document.documentElement.lang = locale
+    document.title = i18n.global.t('app.title')
   },
   { immediate: true },
 )

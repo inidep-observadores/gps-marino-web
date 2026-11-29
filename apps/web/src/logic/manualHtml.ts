@@ -16,7 +16,9 @@ const marked = new Marked({
  * dirección en el build.
  */
 export function manualHtml(source: string, image: (name: string) => string | undefined = () => undefined): string {
-  return (marked.parse(source.replace(/\r\n/g, '\n')) as string).replace(/<img src="img\/([^"]+)"/g, (all, name: string) => {
+  // La línea que dice dónde leer el manual sobra dentro de la app (y en el PDF)
+  const text = source.replace(/\r\n/g, '\n').replace(/^> \*\*Dónde leer este manual:\*\*.*$/m, '')
+  return (marked.parse(text) as string).replace(/<img src="img\/([^"]+)"/g, (all, name: string) => {
     const url = image(name)
     return url ? `<img loading="lazy" src="${url}"` : all
   })

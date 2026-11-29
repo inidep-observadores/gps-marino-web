@@ -1,4 +1,4 @@
-# GPS Marino Web
+# Kit a Bordo (Onboard Tools)
 
 Webapp (PWA) de GPS y registro de ubicaciones para uso a bordo, réplica de **Marine Onboard GPS**. Funciona sin conexión y guarda los datos en una base SQLite local del navegador. En una segunda etapa se suma un backend NestJS + Postgres con inicio de sesión de Google y sincronización.
 

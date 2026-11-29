@@ -1,5 +1,5 @@
 /**
- * Datos del Cubicador en forma portable: lo que viaja en `Cubicador.json` (dentro del ZIP de copia de GPS Marino), en las
+ * Datos del Cubicador en forma portable: lo que viaja en `Cubicador.json` (dentro del ZIP de copia de la app), en las
  * copias automáticas y al leer o escribir un `.cubi`. Sin Three.js: la web lo carga al arrancar (entrada
  * `@gpsm/cubicador/data`).
  */
@@ -34,7 +34,7 @@ export interface PortableDimension {
 }
 
 export interface PortableHold {
-  /** UUID en GPS Marino; un `.cubi` no lo trae. */
+  /** UUID en la app; un `.cubi` no lo trae. */
   id?: string
   name: string
   notes: string

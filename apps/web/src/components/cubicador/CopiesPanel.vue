@@ -14,7 +14,7 @@ import { useDatabaseStore } from '@/stores/database'
 import { useToastStore } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
 
-/** Copias del Cubicador: archivos `.cubi`, la copia completa de GPS Marino y las copias automáticas. */
+/** Copias del Cubicador: archivos `.cubi`, la copia completa de la app y las copias automáticas. */
 const emit = defineEmits<{ done: [] }>()
 const { t, locale } = useI18n()
 const store = useCubicadorStore()

@@ -1,14 +1,15 @@
 <script setup lang="ts">
 import type { Component } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeftRight, Box, ChevronRight, Wind } from '@lucide/vue'
+import { ArrowLeftRight, Box, ChevronRight, Compass, Wind } from '@lucide/vue'
 import { VIEW_HASH, useUiStore, type ViewId } from '@/stores/ui'
 
 /** Pestaña "Herramientas": acceso a las herramientas que no necesitan una pestaña propia. Objetivos grandes, para guantes. */
 const { t } = useI18n()
 const ui = useUiStore()
 
-const tools: { id: ViewId & ('converter' | 'beaufort' | 'cubicador'); icon: Component }[] = [
+const tools: { id: ViewId & ('compass' | 'converter' | 'beaufort' | 'cubicador'); icon: Component }[] = [
+  { id: 'compass', icon: Compass },
   { id: 'converter', icon: ArrowLeftRight },
   { id: 'beaufort', icon: Wind },
   { id: 'cubicador', icon: Box },

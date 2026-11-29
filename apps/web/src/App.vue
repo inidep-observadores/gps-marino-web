@@ -8,6 +8,7 @@ import ConnectionBanner from '@/components/layout/ConnectionBanner.vue'
 import { useTheme } from '@/composables/useTheme'
 import { useUiStore, type ViewId } from '@/stores/ui'
 import BeaufortView from '@/views/BeaufortView.vue'
+import CompassView from '@/views/CompassView.vue'
 import ConverterView from '@/views/ConverterView.vue'
 import CubicadorView from '@/views/CubicadorView.vue'
 import GpsView from '@/views/GpsView.vue'
@@ -19,7 +20,7 @@ import WaypointsView from '@/views/WaypointsView.vue'
 useTheme()
 
 const ui = useUiStore()
-const VIEWS = { gps: GpsView, waypoints: WaypointsView, map: MapView, tracks: TracksView, tools: ToolsView, converter: ConverterView, beaufort: BeaufortView, cubicador: CubicadorView } satisfies Record<ViewId, unknown>
+const VIEWS = { gps: GpsView, waypoints: WaypointsView, map: MapView, tracks: TracksView, tools: ToolsView, compass: CompassView, converter: ConverterView, beaufort: BeaufortView, cubicador: CubicadorView } satisfies Record<ViewId, unknown>
 const current = computed(() => VIEWS[ui.view])
 // El mapa y el Cubicador usan toda la pantalla (sin márgenes ni pie)
 const fullScreen = computed(() => ui.view === 'map' || ui.view === 'cubicador')

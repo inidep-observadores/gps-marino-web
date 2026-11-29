@@ -104,7 +104,7 @@ export function trackToGpx(name: string, points: readonly TrackPoint[]): string 
     .join('\n')
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<gpx version="1.1" creator="GPS Marino Web" xmlns="http://www.topografix.com/GPX/1/1">\n` +
+    `<gpx version="1.1" creator="Kit a Bordo" xmlns="http://www.topografix.com/GPX/1/1">\n` +
     `  <metadata><name>${esc(name)}</name></metadata>\n` +
     `  <trk>\n    <name>${esc(name)}</name>\n    <trkseg>\n${pts}\n    </trkseg>\n  </trk>\n</gpx>\n`
   )

@@ -11,6 +11,7 @@
     "typecheck": "vue-tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
+    "manual:pdf": "node scripts/manual-pdf/generate.mjs",
     "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
@@ -38,6 +39,8 @@
     "@types/three": "0.174.0",
     "@vitejs/plugin-vue": "^6.0.11",
     "drizzle-kit": "^0.31.11",
+    "pdfjs-dist": "6.5.438",
+    "puppeteer-core": "25.17.0",
     "tailwindcss": "^4.3.5",
     "typescript": "~5.9.3",
     "vite": "^8.3.8",

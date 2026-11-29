@@ -38,7 +38,7 @@ export function toGpx(list: readonly Waypoint[], opts: ExportOptions = {}): stri
     .join('\n')
   return (
     `<?xml version="1.0" encoding="UTF-8"?>\n` +
-    `<gpx version="1.1" creator="GPS Marino Web" xmlns="http://www.topografix.com/GPX/1/1">\n` +
+    `<gpx version="1.1" creator="Kit a Bordo" xmlns="http://www.topografix.com/GPX/1/1">\n` +
     `  <metadata><name>${escXml(opts.title ?? 'MogData')}</name><time>${iso(Date.now())}</time></metadata>\n` +
     `${wpts}\n</gpx>\n`
   )

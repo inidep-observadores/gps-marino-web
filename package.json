@@ -9,6 +9,7 @@
     "typecheck": "pnpm -r run typecheck",
     "test": "pnpm -r run test",
     "preview": "pnpm --filter @gpsm/web preview",
-    "db:generate": "pnpm --filter @gpsm/web db:generate"
+    "db:generate": "pnpm --filter @gpsm/web db:generate",
+    "manual:pdf": "pnpm --filter @gpsm/web manual:pdf"
   }
 }

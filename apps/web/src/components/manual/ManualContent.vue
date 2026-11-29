@@ -1,16 +1,32 @@
 <script setup lang="ts">
 import { computed, nextTick, onMounted, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowLeft, ListTree, Search, X } from '@lucide/vue'
+import { ArrowLeft, Download, ListTree, Search, X } from '@lucide/vue'
 import { manualHtml } from '@/logic/manualHtml'
 import { highlightRuns, manualSections, searchManual, searchTerms, type ManualResult } from '@/logic/manualSearch'
+import { downloadFile } from '@/services/files'
+import { useToastStore } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
 import { chapterOf } from './chapters'
+// Se genera con `pnpm manual:pdf` desde el mismo texto que se ve aquí
+import pdfUrl from './manual.es.pdf?url'
 import source from './manual.es.md?raw'
 
 /** Manual de toda la app, con buscador. Se abre en el capítulo de la pantalla desde la que se pidió. Solo en español. */
 const { t, locale } = useI18n()
 const ui = useUiStore()
+const toast = useToastStore()
+
+// Se pide con `fetch` (lo atiende el service worker, también sin conexión): un enlace con `download` no pasa por él
+async function downloadPdf() {
+  try {
+    const response = await fetch(pdfUrl)
+    if (!response.ok) throw new Error(String(response.status))
+    downloadFile(new File([await response.blob()], 'Manual-Kit-a-Bordo.pdf', { type: 'application/pdf' }))
+  } catch {
+    toast.push(t('manual.pdfError'), { tone: 'warning' })
+  }
+}
 
 const images = import.meta.glob<string>('./img/*', { eager: true, query: '?url', import: 'default' })
 const html = manualHtml(source, (name) => images[`./img/${name}`])
@@ -140,6 +156,9 @@ function onClick(e: MouseEvent) {
         </div>
         <button type="button" class="chip h-11" :aria-label="t('manual.index')" :title="t('manual.index')" @click="toTop">
           <ListTree class="size-4" aria-hidden="true" /><span class="max-sm:hidden">{{ t('manual.index') }}</span>
+        </button>
+        <button type="button" class="chip h-11" :aria-label="t('manual.pdf')" :title="t('manual.pdf')" @click="downloadPdf">
+          <Download class="size-4" aria-hidden="true" />PDF
         </button>
       </div>
       <button v-if="searching && reading" type="button" class="btn-ghost self-start" @click="((reading = false), clearHits())">

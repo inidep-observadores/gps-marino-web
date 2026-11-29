@@ -12,7 +12,7 @@ async function loadSqlite() {
 }
 
 /**
- * Lee un `.cubi` de la app Cubicador (aplicando sus migraciones en memoria), una copia ZIP de GPS Marino o su
+ * Lee un `.cubi` de la app Cubicador (aplicando sus migraciones en memoria), una copia ZIP de la app o su
  * `Cubicador.json`. Se decide por el contenido: en el teléfono la extensión a veces cambia.
  */
 export async function readCubicadorFile(file: File): Promise<CubicadorData> {
