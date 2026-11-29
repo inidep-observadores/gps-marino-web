@@ -18,6 +18,8 @@ export default {
     converter: 'Conversor',
     beaufort: 'Beaufort',
     tracks: 'Derrotas',
+    tools: 'Herramientas',
+    cubicador: 'Cubicador',
     arrivalTitle: 'Próximo arribo',
     arrivalBody: 'Aproximándose a {name}',
   },
@@ -504,6 +506,16 @@ export default {
     iosStep2: 'Elige',
     iosAdd: 'Agregar a inicio',
     iosStep3: 'Confirma con «Agregar»',
+  },
+  tools: {
+    title: 'Herramientas',
+    converter: 'Coordenadas, profundidad, distancia, velocidad y presión.',
+    beaufort: 'Fuerza del viento, estado del mar y altura de ola.',
+    cubicador: 'Volumen y captura estimada de los pozos de un buque, armados en 3D.',
+  },
+  cubicador: {
+    title: 'Cubicador',
+    comingSoon: 'Cubicador en preparación: aquí podrás armar los pozos en 3D y calcular su volumen.',
   },
   converter: {
     intro: 'Escribe un valor en cualquier unidad y las demás se calculan en el acto. Funciona sin conexión.',

@@ -17,6 +17,8 @@ const en: Messages<typeof es> = {
     converter: 'Converter',
     beaufort: 'Beaufort',
     tracks: 'Tracks',
+    tools: 'Tools',
+    cubicador: 'Cubicador',
     arrivalTitle: 'Arrival ahead',
     arrivalBody: 'Approaching {name}',
   },
@@ -503,6 +505,16 @@ const en: Messages<typeof es> = {
     iosStep2: 'Choose',
     iosAdd: 'Add to Home Screen',
     iosStep3: 'Confirm with “Add”',
+  },
+  tools: {
+    title: 'Tools',
+    converter: 'Coordinates, depth, distance, speed and pressure.',
+    beaufort: 'Wind force, sea state and wave height.',
+    cubicador: 'Volume and estimated catch of a vessel’s fish holds, built in 3D.',
+  },
+  cubicador: {
+    title: 'Cubicador',
+    comingSoon: 'Cubicador is on its way: you will be able to build holds in 3D and calculate their volume.',
   },
   converter: {
     intro: 'Type a value in any unit and the others are calculated instantly. Works offline.',

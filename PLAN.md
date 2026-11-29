@@ -268,3 +268,32 @@ Hacer con la PWA **instalada** en un Android (Chrome) y un iPhone (Safari 16.4+)
 6. Registrar una ubicación, exportar la copia (compartir en iPhone; descarga en Android) y restaurarla.
 7. Tema nocturno de noche: legibilidad del mapa, las partículas de viento y los botones.
 8. Cuota de almacenamiento: tras guardar satélite, ¿el navegador conserva la base? (Ajustes → "Protegida contra el borrado").
+
+
+## 9. Módulo Cubicador (integración de la app independiente)
+
+Objetivo: incorporar la funcionalidad completa de **Cubicador** (PWA de cubicación 3D de pozos de buques pesqueros, `D:\Desarrollo\_PROYECTOS\cubicador`) como módulo de GPS Marino, con el sistema de diseño de este proyecto. Origen de la verdad para el comportamiento: su `docs/05-guia-de-uso-y-convenciones.md`, `docs/03-catalogo-geometrico-naval.md` y `docs/06-manual-de-usuario.md`.
+
+### 9.1 Decisiones (28/11/2026)
+1. **Navegación:** pestaña **"Herramientas"** (`#/herramientas`) que agrupa Conversor, Beaufort y Cubicador; la barra inferior no pasa de 5 pestañas. Los hashes `#/conversor`, `#/beaufort` y `#/cubicador` siguen existiendo.
+2. **Archivos `.cubi`:** se importan y exportan. Al importar se aplican las migraciones v1–v5 del Cubicador y luego se pasa a las tablas de GPS Marino.
+3. **Copias de GPS Marino:** el ZIP suma `Cubicador.json` (Flutter lo ignora); el aviso de 7 días cubre ambos.
+4. **Manual:** dentro del módulo, en español neutro y con capturas nuevas. El PDF y su verificación quedan para el final o se descartan.
+5. **Idiomas:** interfaz en es/en desde el principio; el manual, solo en español al principio.
+- **No se porta:** modo mantenimiento, instalación y actualización de la PWA, candado de pestaña y pantalla de carga propia (ya los resuelve GPS Marino).
+
+### 9.2 Fases (cada una termina con `pnpm build && pnpm test` en verde)
+- **C0 · Esqueleto:** pestaña Herramientas, vista `cubicador`, claves i18n y estado vacío.
+- **C1 · Paquete `packages/cubicador`** (TS puro con `three` y `three-csg-ts`): catálogo de figuras, CSG, nivel, calibración, factor de captura, espejo, estirar, cotas, migraciones y lectura de `.cubi`; pruebas portadas a Vitest.
+- **C2 · Datos:** tablas `vessels`, `holds`, `hold_blocks`, `hold_dimensions` (migración Drizzle nueva) con las convenciones del proyecto, repositorios con pruebas, guardado de las piezas de un pozo en una sola transacción; preferencias del dispositivo en localStorage.
+- **C3 · Store y worker de cálculo:** `stores/cubicador.ts` (selección, deshacer/rehacer de 50 pasos, guardado diferido y al ocultar la app) y cliente del worker CSG con caché y "solo el último pedido".
+- **C4 · Visor 3D:** `Viewport3D` partido en componentes/composables; colores desde tokens (`tokenColor`), los tres temas; fragmento aparte precacheado; atajos de teclado solo con la vista activa.
+- **C5 · Paneles:** paleta, lista de piezas, inspector, buque/pozo, factor de captura, nivel de carga, tabla de calibración, exportar PNG; objetivos grandes y acciones abajo.
+- **C6 · Copias:** `.cubi`, `Cubicador.json` en el ZIP y copia automática antes de reemplazar o borrar.
+- **C7 · Manual** dentro de la app, con buscador y botón "?".
+- **C8 · Verificación:** mismos volúmenes que la app original con un `.cubi` de ejemplo, teléfono modesto, tres temas; actualizar `CLAUDE.md`.
+
+### 9.3 Riesgos
+- Three.js + CSG suman ~700 KB al precache.
+- Gizmos y tiradores táctiles con el barco en movimiento: toda acción tiene su campo o botón equivalente.
+- Rendimiento del CSG con pozos de muchas piezas en teléfonos modestos.

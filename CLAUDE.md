@@ -31,6 +31,9 @@ packages/shared/      TS puro (sin Vue ni Nest), con tests: dominio + esquemas z
                       teselas XYZ y estimación de descargas (tiles.ts), campo de viento: grilla, interpolación,
                       bandas en nudos, Beaufort y pedido a Open-Meteo (wind.ts), pronóstico de un punto con olas
                       (pointForecast.ts), derrota: cuándo grabar un punto, distancia, estadísticas y GPX (track.ts)
+packages/cubicador/   TS puro (three + three-csg-ts), con tests: cubicación de pozos portada de la app Cubicador: figuras,
+                      motor CSG, nivel de carga, calibración, factor de captura, espejo, estirar, cotas y lectura/migración
+                      de archivos .cubi (ver PLAN.md §9)
 apps/web/
   src/db/             schema.ts (Drizzle), migrations/ (generadas), migrations.ts (glob de Vite),
                       engine.ts (motor SQL síncrono sobre sqlite-wasm: lo usan el worker y los tests),
@@ -82,6 +85,7 @@ apps/web/
 - Mobile-first; barra inferior en móvil y pestañas en el encabezado desde `md`.
 
 ## Cosas que hay que saber
+- **Herramientas y Cubicador:** la barra principal tiene la pestaña "Herramientas" (`#/herramientas`, `views/ToolsView.vue`) que agrupa Conversor, Beaufort y Cubicador (`TOOL_VIEWS` en `useNavItems.ts`; esas vistas dejan marcada la pestaña). El Cubicador se integra por fases (PLAN.md §9). `packages/cubicador` conserva los nombres en español de las tablas de la app original (`largo`, `tipo_figura`, `operacion`...) y no lleva textos de pantalla: los errores salen como códigos (`CsgIssue`, `CubiError`) y la web los traduce. Sus pruebas son las del original (`.js`) pasadas a Vitest.
 - **SQLite en el navegador:** `@sqlite.org/sqlite-wasm` en un worker con el VFS `opfs-sahpool` (no requiere COOP/COEP). Un solo contexto puede abrir el pool: con la app abierta en dos pestañas del mismo origen, la segunda cae a una base **en memoria** y Ajustes lo informa (`DbInfo.fallbackReason`). Pendiente: coordinar pestañas (Web Locks) si molesta.
 - `@sqlite.org/sqlite-wasm` está excluido de `optimizeDeps` (localiza su `.wasm` relativo al módulo). El `.wasm` se precachea para abrir sin conexión; los workers `sqlite3-worker1` y `sqlite3-opfs-async-proxy` que emite el paquete no se usan y se excluyen del precache.
 - Las migraciones se aplican en el worker al abrir la base (`engine.migrate`, tabla `__migrations`), no con el migrador de Drizzle (lee del sistema de archivos).

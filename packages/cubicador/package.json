@@ -1,0 +1,25 @@
+{
+  "name": "@gpsm/cubicador",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Cubicación de pozos (portado de Cubicador): figuras, motor CSG, nivel, cotas y archivos .cubi. TS puro, sin Vue",
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "three": "0.174.0",
+    "three-csg-ts": "3.2.0"
+  },
+  "devDependencies": {
+    "@sqlite.org/sqlite-wasm": "3.54.1-build1",
+    "@types/node": "^24.19.2",
+    "@types/three": "0.174.0",
+    "typescript": "~5.9.3",
+    "vitest": "~5.0.5"
+  }
+}

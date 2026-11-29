@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { useNavItems } from '@/composables/useNavItems'
+import { isCurrentNav, useNavItems } from '@/composables/useNavItems'
 import { VIEW_HASH, useUiStore } from '@/stores/ui'
 
 /**
@@ -21,7 +21,7 @@ const items = useNavItems()
       :key="item.id"
       :href="VIEW_HASH[item.id]"
       class="nav-tab"
-      :aria-current="ui.view === item.id ? 'page' : undefined"
+      :aria-current="isCurrentNav(item, ui.view) ? 'page' : undefined"
       @click.prevent="ui.go(item.id)"
     >
       <component :is="item.icon" class="size-4" aria-hidden="true" />
@@ -35,7 +35,7 @@ const items = useNavItems()
       :key="item.id"
       :href="VIEW_HASH[item.id]"
       class="bottom-bar-item"
-      :aria-current="ui.view === item.id ? 'page' : undefined"
+      :aria-current="isCurrentNav(item, ui.view) ? 'page' : undefined"
       @click.prevent="ui.go(item.id)"
     >
       <span class="bottom-bar-icon">
