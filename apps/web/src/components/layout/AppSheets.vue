@@ -61,6 +61,7 @@ const waypointKey = computed(() =>
       v-if="restore && ui.pendingRestore"
       :file-name="ui.pendingRestore.fileName"
       :backup="ui.pendingRestore.backup"
+      :cubicador="ui.pendingRestore.cubicador"
       @done="ui.close()"
     />
   </BaseSheet>

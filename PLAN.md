@@ -294,6 +294,7 @@ Objetivo: incorporar la funcionalidad completa de **Cubicador** (PWA de cubicaci
 - **C5 · Paneles:** paleta, lista de piezas, inspector, buque/pozo, factor de captura, nivel de carga, tabla de calibración, exportar PNG; objetivos grandes y acciones abajo.
   - ✅ C5 hecha (28/11/2026): paleta, lista de piezas y editor, buques y pozos (hoja única) con calculadora del factor, nivel de carga con tapa del corte, tabla de calibración (impresión propia con `.print-sheet`), imagen PNG (compartir o descargar) y ayuda del visor. Disposición: en el teléfono los paneles se abren debajo del visor; apaisado, al costado; en computadora, columnas fijas. No se hizo la tarjeta flotante de "cotas del bloque" sobre el visor: duplicaba al editor, que ya queda a la vista. Los avisos de borrado dicen "No se puede deshacer": en C6 se agrega la copia automática previa.
 - **C6 · Copias:** `.cubi`, `Cubicador.json` en el ZIP y copia automática antes de reemplazar o borrar.
+  - ✅ C6 hecha (29/11/2026): `.cubi` (importar con migraciones, exportar), `Cubicador.json` en el ZIP de copia y su restauración desde Ubicaciones, copias automáticas (últimas 10, en localStorage) antes de borrar, reemplazar o restaurar, y el aviso de 7 días cubre también el Cubicador. Al importar se elige combinar o reemplazar (la app original solo reemplaza). Sin copia diaria automática.
 - **C7 · Manual** dentro de la app, con buscador y botón "?".
 - **C8 · Verificación:** mismos volúmenes que la app original con un `.cubi` de ejemplo, teléfono modesto, tres temas; actualizar `CLAUDE.md`.
 

@@ -1,11 +1,13 @@
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, onMounted, ref, shallowRef } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Download, FileArchive, FileSpreadsheet, Globe, MapPinned, Share2 } from '@lucide/vue'
+import { CUBICADOR_FILE_NAME, countData, toCubicadorJson, type CubicadorData } from '@gpsm/cubicador/data'
 import { BACKUP_FILE_NAME, toCsv, toGpx, toKml, toMogJson, type Waypoint } from '@gpsm/shared'
 import ToggleRow from '@/components/ui/ToggleRow.vue'
 import { useFormat } from '@/composables/useFormat'
-import { MIME, canShareFile, downloadFile, fileStamp, makeFile, shareOrDownload } from '@/services/files'
+import { MIME, canShareFile, downloadFile, fileStamp, makeFile, makeZip, shareOrDownload } from '@/services/files'
+import { useDatabaseStore } from '@/stores/database'
 import { useToastStore } from '@/stores/toast'
 import { useWaypointsStore } from '@/stores/waypoints'
 
@@ -28,6 +30,17 @@ const format = ref<Format>(props.backup ? 'backup' : 'gpx')
 const zip = ref(false)
 const busy = ref(false)
 
+// La copia completa suma los datos del Cubicador (no la de ubicaciones seleccionadas)
+const database = useDatabaseStore()
+const cubicador = shallowRef<CubicadorData | null>(null)
+onMounted(async () => {
+  if (props.ids.length) return
+  const data = await (await database.ready()).cubicador.exportData()
+  cubicador.value = data.vessels.length ? data : null
+})
+const withCubicador = computed(() => format.value === 'backup' && cubicador.value !== null)
+const empty = computed(() => !list.value.length && !withCubicador.value)
+
 const list = computed<Waypoint[]>(() => {
   // Sin selección = todas (aunque haya una búsqueda activa), en el orden en que se guardaron.
   if (!props.ids.length) return [...store.items].sort((a, b) => a.recordedAt - b.recordedAt)
@@ -46,9 +59,12 @@ function build(dry = false): File {
   const items = dry ? [] : list.value
   const base = `MogData-${fileStamp()}`
   switch (format.value) {
-    case 'backup':
-      // El archivo de adentro se llama siempre MogData.json: es lo que busca la app Flutter al restaurar.
-      return makeFile(dry ? '' : toMogJson(items), BACKUP_FILE_NAME, MIME.json, true)
+    case 'backup': {
+      // El archivo de adentro se llama siempre MogData.json: es lo que busca la app Flutter al restaurar (ignora el resto).
+      const entries: Record<string, string> = { [BACKUP_FILE_NAME]: dry ? '' : toMogJson(items) }
+      if (!dry && cubicador.value) entries[CUBICADOR_FILE_NAME] = toCubicadorJson(cubicador.value)
+      return makeZip(entries, 'MogData.zip')
+    }
     case 'gpx':
       return makeFile(dry ? '' : toGpx(items, { fallbackName: (w) => `${f.date(w.recordedAt)} ${f.time(w.recordedAt)}` }), `${base}.gpx`, MIME.gpx, zip.value)
     case 'kml':
@@ -65,7 +81,7 @@ const shareable = computed(() => {
 })
 
 async function run(mode: 'share' | 'download') {
-  if (!list.value.length) return
+  if (empty.value) return
   busy.value = true
   try {
     const file = build()
@@ -87,7 +103,10 @@ async function run(mode: 'share' | 'download') {
 
 <template>
   <div class="flex flex-col gap-5">
-    <p class="text-sm text-secondary">{{ t('export.count', list.length) }}</p>
+    <p class="text-sm text-secondary">
+      {{ t('export.count', list.length) }}
+      <template v-if="withCubicador && cubicador"> · {{ t('cubicador.title') }}: {{ t('cubicador.copies.summary', countData(cubicador)) }}</template>
+    </p>
 
     <div class="flex flex-col gap-2" role="radiogroup" :aria-label="t('export.format')">
       <button
@@ -113,10 +132,10 @@ async function run(mode: 'share' | 'download') {
     <p v-if="!shareable" class="text-caption">{{ t('export.noShare') }}</p>
 
     <div class="grid gap-2.5" :class="shareable ? 'grid-cols-2' : 'grid-cols-1'">
-      <button type="button" :class="shareable ? 'btn-secondary' : 'btn-primary'" :disabled="busy || !list.length" @click="run('download')">
+      <button type="button" :class="shareable ? 'btn-secondary' : 'btn-primary'" :disabled="busy || empty" @click="run('download')">
         <Download class="size-4" aria-hidden="true" />{{ t('export.download') }}
       </button>
-      <button v-if="shareable" type="button" class="btn-primary" :disabled="busy || !list.length" @click="run('share')">
+      <button v-if="shareable" type="button" class="btn-primary" :disabled="busy || empty" @click="run('share')">
         <Share2 class="size-4" aria-hidden="true" />{{ t('export.share') }}
       </button>
     </div>

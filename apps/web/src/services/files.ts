@@ -1,4 +1,5 @@
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate'
+import { CUBICADOR_FILE_NAME } from '@gpsm/cubicador/data'
 import { BACKUP_FILE_NAME } from '@gpsm/shared'
 
 /**
@@ -22,6 +23,24 @@ export function makeFile(text: string, name: string, type: string, zip = false):
   if (!zip) return new File([text], name, { type })
   const data = zipSync({ [name]: strToU8(text) }, { level: 6 })
   return new File([data as BlobPart], name.replace(/\.[^.]+$/, '') + '.zip', { type: MIME.zip })
+}
+
+/** ZIP con varios archivos de texto. */
+export function makeZip(entries: Record<string, string>, name: string): File {
+  const data = zipSync(Object.fromEntries(Object.entries(entries).map(([n, text]) => [n, strToU8(text)])), { level: 6 })
+  return new File([data as BlobPart], name, { type: MIME.zip })
+}
+
+/** Un archivo concreto dentro de un ZIP, o `null` si no es un ZIP o no lo trae. */
+export async function readZipEntry(file: File, entry: string): Promise<string | null> {
+  const bytes = new Uint8Array(await file.arrayBuffer())
+  if (!(bytes[0] === 0x50 && bytes[1] === 0x4b)) return null
+  try {
+    const found = Object.entries(unzipSync(bytes, { filter: (f) => f.name.split('/').pop() === entry }))[0]
+    return found ? strFromU8(found[1]) : null
+  } catch {
+    throw new BackupFileError('bad-zip')
+  }
 }
 
 export function canShareFile(file: File): boolean {
@@ -74,7 +93,8 @@ export async function readBackupText(file: File): Promise<string> {
   } catch {
     throw new BackupFileError('bad-zip')
   }
-  const names = Object.keys(entries)
+  // `Cubicador.json` no es una copia de ubicaciones
+  const names = Object.keys(entries).filter((n) => n.split('/').pop() !== CUBICADOR_FILE_NAME)
   const name = names.find((n) => n.split('/').pop() === BACKUP_FILE_NAME) ?? names[0]
   if (!name) throw new BackupFileError('no-json')
   return strFromU8(entries[name]!)

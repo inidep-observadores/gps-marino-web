@@ -1,9 +1,11 @@
 import { createPinia, setActivePinia } from 'pinia'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { AppDatabase } from '@/db/client'
+import { listCopies } from '@/services/cubicadorBackup'
 import { unsavedWrites } from '@/services/unsavedWrites'
 import { useCubicadorStore } from '@/stores/cubicador'
 import { createRepositories, useDatabaseStore } from '@/stores/database'
+import { memoryStorage } from './helpers/memoryStorage'
 import { createTestDb } from './helpers/testDb'
 
 // La base del navegador (worker + OPFS) se reemplaza por la de memoria, con las mismas migraciones y repositorios
@@ -16,6 +18,7 @@ vi.mock('@/db/client', async (original) => ({
 let store: ReturnType<typeof useCubicadorStore>
 
 beforeEach(async () => {
+  globalThis.localStorage = memoryStorage()
   opened.db = (await createTestDb()).db
   setActivePinia(createPinia())
   store = useCubicadorStore()
@@ -111,5 +114,7 @@ describe('store del Cubicador', () => {
     expect(store.holdId).toBe(first)
     await store.removeVessel(store.vesselId!)
     expect([store.vesselId, store.holdId, store.blocks.length, store.volume]).toEqual([null, null, 0, 0])
+    // Cada borrado dejó antes una copia
+    expect(listCopies().map((c) => c.reason)).toEqual(['deleteVessel', 'deleteHold'])
   })
 })

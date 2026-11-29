@@ -11,6 +11,7 @@ import {
 } from '@gpsm/shared'
 import { i18n } from '@/i18n'
 import { useDatabaseStore } from './database'
+import { cubicadorChanged } from '@/services/cubicadorBackup'
 
 const LIST_KEY = 'waypoints.list'
 const BACKUP_KEY = 'backup.lastAt'
@@ -32,6 +33,12 @@ export const useWaypointsStore = defineStore('waypoints', () => {
   const query = ref('')
   const selected = ref<Set<string>>(new Set())
   const lastBackupAt = ref<number | null>(null)
+  /** Buques del Cubicador: la copia de seguridad también los cubre. */
+  const cubicadorVessels = ref(0)
+  async function countVessels() {
+    cubicadorVessels.value = (await (await database.ready()).cubicador.vessels()).length
+  }
+  watch(cubicadorChanged, () => void countVessels())
 
   const repo = async () => (await database.ready()).waypoints
 
@@ -42,6 +49,7 @@ export const useWaypointsStore = defineStore('waypoints', () => {
     order.value = prefs.order ?? order.value
     descending.value = prefs.descending ?? descending.value
     lastBackupAt.value = await repos.settings.get<number | null>(BACKUP_KEY, null)
+    await countVessels()
     loaded.value = true
   }
 
@@ -108,7 +116,7 @@ export const useWaypointsStore = defineStore('waypoints', () => {
 
   const backupDue = computed(
     () =>
-      items.value.length > 0 &&
+      (items.value.length > 0 || cubicadorVessels.value > 0) &&
       (lastBackupAt.value == null || Date.now() - lastBackupAt.value > BACKUP_REMINDER_DAYS * 86_400_000),
   )
 
@@ -135,6 +143,7 @@ export const useWaypointsStore = defineStore('waypoints', () => {
     selectMode,
     selectedList,
     lastBackupAt,
+    cubicadorVessels,
     backupDue,
     load,
     byId,

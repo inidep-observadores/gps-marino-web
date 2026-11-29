@@ -1,3 +1,4 @@
+import type { CubicadorData } from '@gpsm/cubicador/data'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import type { ParsedBackup, PositionSample, WaypointInput } from '@gpsm/shared'
@@ -44,7 +45,7 @@ export const useUiStore = defineStore('ui', () => {
   const forecastPoint = shallowRef<{ lat: number; lon: number } | null>(null)
   /** De dónde sale el punto del pronóstico: el cursor del mapa o la posición del GPS. */
   const forecastSource = ref<'cursor' | 'gps'>('cursor')
-  const pendingRestore = shallowRef<{ fileName: string; backup: ParsedBackup } | null>(null)
+  const pendingRestore = shallowRef<{ fileName: string; backup: ParsedBackup; cubicador: CubicadorData | null } | null>(null)
 
   window.addEventListener('hashchange', () => {
     view.value = viewFromHash(window.location.hash)
@@ -94,8 +95,8 @@ export const useUiStore = defineStore('ui', () => {
     open('pointForecast')
   }
 
-  function openRestore(fileName: string, backup: ParsedBackup) {
-    pendingRestore.value = { fileName, backup }
+  function openRestore(fileName: string, backup: ParsedBackup, cubicador: CubicadorData | null = null) {
+    pendingRestore.value = { fileName, backup, cubicador }
     open('restore')
   }
 

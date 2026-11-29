@@ -10,12 +10,13 @@ import {
   type Vec3,
 } from '@gpsm/cubicador'
 import { defineStore } from 'pinia'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { i18n } from '@/i18n'
 import { canRedo as historyCanRedo, canUndo as historyCanUndo, newHistory, pushSnapshot, stepHistory } from '@/logic/cubicadorHistory'
 import { duplicate, newBlock, normalizeBlock } from '@/logic/cubicadorBlocks'
 import type { Hold, HoldBlock, HoldDimension, HoldInput, Vessel, VesselInput } from '@/repositories/cubicador'
 import { compositeKey, computeComposite, type CsgResult } from '@/services/csgClient'
+import { cubicadorChanged, cubicadorImported, saveCopy } from '@/services/cubicadorBackup'
 import { unsavedWrites } from '@/services/unsavedWrites'
 import { useCubicadorPrefsStore } from './cubicadorPrefs'
 import { useDatabaseStore } from './database'
@@ -280,6 +281,11 @@ export const useCubicadorStore = defineStore('cubicador', () => {
     if (!blocks.value.some((b) => b.id === blockId.value)) blockId.value = blocks.value[0]?.id ?? null
   }
 
+  // Se importaron o restauraron datos (también desde Ubicaciones): volver a leerlos
+  watch(cubicadorImported, () => {
+    if (loaded.value) void reload()
+  })
+
   // --- Piezas ---
 
   const find = (id: string) => blocks.value.find((b) => b.id === id)
@@ -457,6 +463,7 @@ export const useCubicadorStore = defineStore('cubicador', () => {
     }
     const created = await r.createVessel(data)
     vessels.value = await r.vessels()
+    cubicadorChanged.value++
     await selectVessel(created.id)
     await saveHold(null, { name: t('cubicador.defaultHoldName', { n: 1 }), notes: '' })
   }
@@ -481,14 +488,21 @@ export const useCubicadorStore = defineStore('cubicador', () => {
     await writes
   }
 
-  async function removeVessel(id: string) {
+  /** Antes de borrar se guarda una copia de todo; si no se puede, no se borra. */
+  async function copyBeforeDelete(reason: 'deleteVessel' | 'deleteHold', name: string) {
     await flush()
+    saveCopy(await (await repo()).exportData(), reason, name)
+  }
+
+  async function removeVessel(id: string) {
+    await copyBeforeDelete('deleteVessel', vessels.value.find((v) => v.id === id)?.name ?? '')
     await (await repo()).removeVessel(id)
+    cubicadorChanged.value++
     await reload()
   }
 
   async function removeHold(id: string) {
-    await flush()
+    await copyBeforeDelete('deleteHold', holds.value.find((h) => h.id === id)?.name ?? '')
     const r = await repo()
     await r.removeHold(id)
     if (vesselId.value) await selectVessel(vesselId.value)

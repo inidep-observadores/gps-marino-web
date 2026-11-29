@@ -1,5 +1,6 @@
 import { and, asc, count, eq, inArray, isNull } from 'drizzle-orm'
 import type { Axis, Block, BlockDims, BlockPlacement, Vec3 } from '@gpsm/cubicador'
+import { vesselFingerprint, type CubicadorData, type PortableVessel } from '@gpsm/cubicador/data'
 import { uuidv7 } from '@gpsm/shared'
 import type { AppDatabase } from '@/db/client'
 import { holdBlocks, holdDimensions, holds, vessels } from '@/db/schema'
@@ -41,7 +42,15 @@ export interface HoldDimension {
 export type VesselInput = Omit<Vessel, 'id'>
 export type HoldInput = Pick<Hold, 'name' | 'notes'>
 
+/** `merge` agrega lo que no está; `replace` deja exactamente lo que trae la copia. */
+export type ImportMode = 'merge' | 'replace'
+
 export interface CubicadorRepository {
+  /** Todo lo vigente, para copias y archivos. */
+  exportData(): Promise<CubicadorData>
+  /** En una sola transacción. Devuelve cuántos buques y pozos se agregaron. */
+  importData(data: CubicadorData, mode: ImportMode): Promise<{ vessels: number; holds: number }>
+
   /** Buques vigentes, en el orden en que se crearon. */
   vessels(): Promise<Vessel[]>
   createVessel(input: VesselInput): Promise<Vessel>
@@ -128,7 +137,87 @@ export function createCubicadorRepository(db: AppDatabase, clock: Clock = system
   const blockCount = async (ids: string[]) =>
     ids.length ? ((await db.select({ n: count() }).from(holdBlocks).where(inArray(holdBlocks.holdId, ids)))[0]?.n ?? 0) : 0
 
-  return {
+  const repository: CubicadorRepository = {
+    async exportData() {
+      const out: PortableVessel[] = []
+      for (const v of await repository.vessels()) {
+        const list = []
+        for (const h of await repository.holds(v.id)) {
+          const pieces = await repository.blocks(h.id)
+          const marks = await repository.dimensions(h.id)
+          list.push({
+            id: h.id,
+            name: h.name,
+            notes: h.notes,
+            volumeM3: h.volumeM3,
+            blocks: pieces.map(({ id: _id, ...b }) => b),
+            dimensions: marks.map(({ a, b, axis }) => ({ a, b, axis })),
+          })
+        }
+        out.push({ id: v.id, name: v.name, captureFactor: v.captureFactor, holds: list })
+      }
+      return { vessels: out }
+    },
+
+    async importData(data, mode) {
+      const current = await repository.exportData()
+      const localVessels = new Map(current.vessels.map((v) => [v.id!, v]))
+      const localHolds = new Set(current.vessels.flatMap((v) => v.holds.map((h) => h.id!)))
+      const fingerprints = new Set(current.vessels.map(vesselFingerprint))
+      const merge = mode === 'merge'
+      const statements: unknown[] = []
+      const incomingVessels = new Set<string>()
+      const incomingHolds = new Set<string>()
+      const added = { vessels: 0, holds: 0 }
+      // El orden de la lista es por creación: los nuevos conservan el de la copia
+      let tick = clock()
+
+      for (const v of data.vessels) {
+        const known = v.id !== undefined && localVessels.has(v.id)
+        if (merge && !known && fingerprints.has(vesselFingerprint(v))) continue
+        const now = ++tick
+        const vesselId = v.id ?? uuidv7(now)
+        incomingVessels.add(vesselId)
+        if (!(merge && known)) {
+          const values = { name: v.name, captureFactor: v.captureFactor, deletedAt: null, updatedAt: now, dirty: true }
+          statements.push(
+            db.insert(vessels).values({ id: vesselId, createdAt: now, ...values }).onConflictDoUpdate({ target: vessels.id, set: values }),
+          )
+          if (!known) added.vessels++
+        }
+
+        for (const h of v.holds) {
+          const exists = h.id !== undefined && localHolds.has(h.id)
+          if (merge && exists) continue
+          const at = ++tick
+          const holdId = h.id ?? uuidv7(at)
+          incomingHolds.add(holdId)
+          const values = { vesselId, name: h.name, notes: h.notes, volumeM3: h.volumeM3, deletedAt: null, updatedAt: at, dirty: true }
+          statements.push(
+            db.insert(holds).values({ id: holdId, createdAt: at, ...values }).onConflictDoUpdate({ target: holds.id, set: values }),
+            db.delete(holdBlocks).where(eq(holdBlocks.holdId, holdId)),
+            db.delete(holdDimensions).where(eq(holdDimensions.holdId, holdId)),
+          )
+          const rows = h.blocks.map((b, i) => toRow(holdId, { ...b, id: uuidv7(++tick) }, i + 1))
+          for (let i = 0; i < rows.length; i += CHUNK) statements.push(db.insert(holdBlocks).values(rows.slice(i, i + CHUNK)))
+          const marks = h.dimensions.map((d) => ({ id: uuidv7(++tick), holdId, a: d.a, b: d.b, axis: d.axis }))
+          for (let i = 0; i < marks.length; i += CHUNK) statements.push(db.insert(holdDimensions).values(marks.slice(i, i + CHUNK)))
+          if (!exists) added.holds++
+        }
+      }
+
+      if (!merge) {
+        for (const v of current.vessels) {
+          if (!incomingVessels.has(v.id!)) statements.push(db.update(vessels).set(removal()).where(eq(vessels.id, v.id!)))
+          for (const h of v.holds) {
+            if (!incomingHolds.has(h.id!)) statements.push(db.update(holds).set(removal()).where(eq(holds.id, h.id!)))
+          }
+        }
+      }
+      if (statements.length) await db.batch(statements as unknown as Parameters<typeof db.batch>[0])
+      return added
+    },
+
     async vessels() {
       const rows = await db.select().from(vessels).where(vesselAlive).orderBy(asc(vessels.createdAt), asc(vessels.id))
       return rows.map((r) => ({ id: r.id, name: r.name, captureFactor: r.captureFactor }))
@@ -211,4 +300,5 @@ export function createCubicadorRepository(db: AppDatabase, clock: Clock = system
       await db.batch([db.delete(holdDimensions).where(eq(holdDimensions.holdId, holdId)), touchHold(holdId)])
     },
   }
+  return repository
 }

@@ -5,7 +5,8 @@
   "description": "Cubicación de pozos (portado de Cubicador): figuras, motor CSG, nivel, cotas y archivos .cubi. TS puro, sin Vue",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./data": "./src/data.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",

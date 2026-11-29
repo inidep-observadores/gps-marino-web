@@ -55,8 +55,8 @@ const dock = computed(() => (wide.value ? null : panel.value))
 // --- Buques y pozos ---
 
 const recordsOpen = ref(false)
-const recordsForm = ref<RecordTarget | null>(null)
-function openRecords(form: RecordTarget | null = null) {
+const recordsForm = ref<RecordTarget | 'copies' | null>(null)
+function openRecords(form: RecordTarget | 'copies' | null = null) {
   recordsForm.value = form
   recordsOpen.value = true
 }
@@ -189,6 +189,8 @@ onBeforeUnmount(unlisten)
       <button type="button" class="btn-primary" @click="openRecords({ kind: store.vesselId ? 'hold' : 'vessel', id: null })">
         {{ t(store.vesselId ? 'cubicador.empty.createHold' : 'cubicador.empty.createVessel') }}
       </button>
+      <!-- Quien viene de la app Cubicador, o restaura, empieza por acá -->
+      <button type="button" class="btn-ghost" @click="openRecords('copies')">{{ t('cubicador.empty.import') }}</button>
     </div>
 
     <template v-else>

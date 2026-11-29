@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { CUBICADOR_FILE_NAME, parseCubicadorJson } from '@gpsm/cubicador/data'
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarDays, FileUp, ListChecks, MapPinned, Plus, Search, Shapes, ShieldAlert, Share2, Type } from '@lucide/vue'
@@ -7,7 +8,7 @@ import CardSection from '@/components/ui/CardSection.vue'
 import SegmentedControl, { type SegmentOption } from '@/components/ui/SegmentedControl.vue'
 import SelectionBar from '@/components/waypoints/SelectionBar.vue'
 import WaypointRow from '@/components/waypoints/WaypointRow.vue'
-import { readBackupText } from '@/services/files'
+import { readBackupText, readZipEntry } from '@/services/files'
 import { useToastStore } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
 import { useWaypointsStore } from '@/stores/waypoints'
@@ -65,11 +66,13 @@ async function onFile(e: Event) {
   if (!file) return
   try {
     const backup = parseMogJson(await readBackupText(file))
-    if (!backup.records.length) {
+    const json = await readZipEntry(file, CUBICADOR_FILE_NAME)
+    const cubicador = json ? parseCubicadorJson(json) : null
+    if (!backup.records.length && !cubicador?.vessels.length) {
       toast.push(t('restore.empty'), { tone: 'warning' })
       return
     }
-    ui.openRestore(file.name, backup)
+    ui.openRestore(file.name, backup, cubicador?.vessels.length ? cubicador : null)
   } catch (err) {
     toast.push(t(err instanceof BackupFormatError ? 'restore.invalid' : 'restore.unreadable'), { tone: 'warning', timeoutMs: 6000 })
   }
@@ -109,7 +112,7 @@ function startSelection() {
         </button>
         <!-- Copias de seguridad: los datos viven solo en este teléfono -->
         <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="chip" :disabled="!store.items.length" @click="ui.openExport([], true)">
+          <button type="button" class="chip" :disabled="!store.items.length && !store.cubicadorVessels" @click="ui.openExport([], true)">
             <Share2 class="size-4" aria-hidden="true" />{{ t('waypoints.exportAll') }}
           </button>
           <button type="button" class="chip" @click="fileInput?.click()">
