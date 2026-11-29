@@ -930,3 +930,58 @@
     margin: 14mm;
   }
 }
+
+/* ---------- Manual de uso ---------- */
+.manual {
+  @apply text-sm leading-relaxed text-ink;
+}
+.manual h1 {
+  @apply display mb-3 text-2xl;
+}
+.manual h2 {
+  @apply mt-8 mb-3 scroll-mt-20 border-b border-line pb-1 text-lg font-semibold text-accent;
+}
+.manual h3 {
+  @apply mt-5 mb-2 scroll-mt-20 text-[0.95rem] font-semibold;
+}
+.manual p {
+  @apply my-2;
+}
+.manual a {
+  @apply text-accent underline underline-offset-2;
+}
+.manual ul {
+  @apply my-2 list-disc space-y-1 pl-5;
+}
+.manual ol {
+  @apply my-2 list-decimal space-y-1 pl-5;
+}
+.manual blockquote {
+  @apply my-3 rounded-r-lg border-l-2 border-accent bg-accent/8 px-3 py-1;
+}
+.manual code {
+  @apply numeric rounded border border-line bg-surface-2 px-1 text-[0.85em];
+}
+.manual img {
+  @apply mx-auto my-4 block h-auto max-w-full rounded-xl border border-line;
+}
+.manual table {
+  @apply my-3 block w-full overflow-x-auto text-xs;
+}
+.manual th,
+.manual td {
+  @apply border border-line px-2.5 py-1.5 align-top;
+}
+.manual th {
+  @apply bg-surface-2 font-semibold;
+}
+.manual tr {
+  @apply scroll-mt-24;
+}
+mark.manual-hit {
+  @apply rounded-sm bg-caution text-canvas;
+}
+/* De noche, las imágenes claras no deben encandilar */
+[data-theme='night'] .manual img {
+  filter: brightness(0.55) sepia(1) hue-rotate(-30deg) saturate(2);
+}

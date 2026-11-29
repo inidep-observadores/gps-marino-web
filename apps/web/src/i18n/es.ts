@@ -989,6 +989,17 @@ export default {
     cogHint: 'Adónde llegarás manteniendo rumbo y velocidad.',
     cogMinutes: 'Tiempo estimado (min)',
   },
+  manual: {
+    title: 'Manual de uso',
+    search: 'Buscar en el manual',
+    clear: 'Borrar la búsqueda',
+    index: 'Índice',
+    back: 'Volver a los resultados ({n})',
+    noResults: 'No hay resultados. Prueba con otra palabra.',
+    results: 'Apartados: {n}',
+    partial: 'Ningún apartado tiene todas las palabras. Con algunas: {n}',
+    spanishOnly: 'El manual está disponible solo en español.',
+  },
   settings: {
     title: 'Ajustes',
     appearance: 'Apariencia',

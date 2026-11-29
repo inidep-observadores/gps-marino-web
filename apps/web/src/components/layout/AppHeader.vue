@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useI18n } from 'vue-i18n'
-import { Settings2 } from '@lucide/vue'
+import { CircleHelp, Settings2 } from '@lucide/vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import AppNav from '@/components/layout/AppNav.vue'
 import { useUiStore } from '@/stores/ui'
@@ -23,6 +23,15 @@ const ui = useUiStore()
       <AppNav variant="tabs" class="shrink-0" />
 
       <div class="flex shrink-0 items-center justify-end md:flex-1">
+        <button
+          type="button"
+          class="icon-btn"
+          :aria-label="t('manual.title')"
+          :title="t('manual.title')"
+          @click="ui.open('manual')"
+        >
+          <CircleHelp class="size-5" />
+        </button>
         <button
           type="button"
           class="icon-btn"

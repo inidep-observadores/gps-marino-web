@@ -988,6 +988,17 @@ const en: Messages<typeof es> = {
     cogHint: 'Where you will be keeping course and speed.',
     cogMinutes: 'Projected time (min)',
   },
+  manual: {
+    title: 'User manual',
+    search: 'Search the manual',
+    clear: 'Clear search',
+    index: 'Contents',
+    back: 'Back to results ({n})',
+    noResults: 'No results. Try another word.',
+    results: 'Sections: {n}',
+    partial: 'No section has every word. With some of them: {n}',
+    spanishOnly: 'The manual is available in Spanish only.',
+  },
   settings: {
     title: 'Settings',
     appearance: 'Appearance',

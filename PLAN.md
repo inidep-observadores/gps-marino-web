@@ -296,6 +296,7 @@ Objetivo: incorporar la funcionalidad completa de **Cubicador** (PWA de cubicaci
 - **C6 · Copias:** `.cubi`, `Cubicador.json` en el ZIP y copia automática antes de reemplazar o borrar.
   - ✅ C6 hecha (29/11/2026): `.cubi` (importar con migraciones, exportar), `Cubicador.json` en el ZIP de copia y su restauración desde Ubicaciones, copias automáticas (últimas 10, en localStorage) antes de borrar, reemplazar o restaurar, y el aviso de 7 días cubre también el Cubicador. Al importar se elige combinar o reemplazar (la app original solo reemplaza). Sin copia diaria automática.
 - **C7 · Manual** dentro de la app, con buscador y botón "?".
+  - ✅ C7 hecha (29/11/2026) y ampliada por pedido: el manual cubre **toda la app**, no solo el Cubicador. Vive en `components/manual/`, se abre desde cualquier pantalla (botón "?" del encabezado y F1) en el capítulo de la pantalla actual, con buscador; 22 capítulos, capturas nuevas y 4 esquemas copiados del original. Se descartó el PDF. El ejemplo guiado da los mismos volúmenes que el manual original (72 → 90 → 89,62 → 85,87 m³; 72,99 t).
 - **C8 · Verificación:** mismos volúmenes que la app original con un `.cubi` de ejemplo, teléfono modesto, tres temas; actualizar `CLAUDE.md`.
 
 ### 9.3 Riesgos
