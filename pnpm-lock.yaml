@@ -131,6 +131,9 @@ importers:
       pinia:
         specifier: ^4.1.0
         version: 4.1.0(@vue/devtools-api@6.6.4)(typescript@5.9.3)(vue@3.5.45(typescript@5.9.3))
+      three:
+        specifier: 0.174.0
+        version: 0.174.0
       vue:
         specifier: ^3.5.45
         version: 3.5.45(typescript@5.9.3)
@@ -147,6 +150,9 @@ importers:
       '@types/node':
         specifier: ^24.0.0
         version: 24.19.2
+      '@types/three':
+        specifier: 0.174.0
+        version: 0.174.0
       '@vitejs/plugin-vue':
         specifier: ^6.0.11
         version: 6.0.11(vite@8.3.8(@types/node@24.19.2)(esbuild@0.28.2)(jiti@2.7.0)(terser@5.51.2)(tsx@4.23.15))(vue@3.5.45(typescript@5.9.3))

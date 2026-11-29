@@ -21,20 +21,20 @@ useTheme()
 const ui = useUiStore()
 const VIEWS = { gps: GpsView, waypoints: WaypointsView, map: MapView, tracks: TracksView, tools: ToolsView, converter: ConverterView, beaufort: BeaufortView, cubicador: CubicadorView } satisfies Record<ViewId, unknown>
 const current = computed(() => VIEWS[ui.view])
-const isMap = computed(() => ui.view === 'map')
+// El mapa y el Cubicador usan toda la pantalla (sin márgenes ni pie)
+const fullScreen = computed(() => ui.view === 'map' || ui.view === 'cubicador')
 </script>
 
 <template>
   <div class="flex min-h-dvh flex-col">
     <AppHeader />
     <ConnectionBanner />
-    <!-- El mapa ocupa todo el ancho y el alto disponibles (sin márgenes ni pie). -->
-    <main :class="isMap ? 'flex-1' : 'app-container flex-1 pt-4 sm:pt-6'">
+    <main :class="fullScreen ? 'flex-1' : 'app-container flex-1 pt-4 sm:pt-6'">
       <KeepAlive>
         <component :is="current" />
       </KeepAlive>
     </main>
-    <AppFooter v-if="!isMap" />
+    <AppFooter v-if="!fullScreen" />
     <AppNav variant="bar" />
     <AppSheets />
   </div>

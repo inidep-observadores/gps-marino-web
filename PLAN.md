@@ -290,6 +290,7 @@ Objetivo: incorporar la funcionalidad completa de **Cubicador** (PWA de cubicaci
 - **C3 · Store y worker de cálculo:** `stores/cubicador.ts` (selección, deshacer/rehacer de 50 pasos, guardado diferido y al ocultar la app) y cliente del worker CSG con caché y "solo el último pedido".
   - ✅ C3 hecha (28/11/2026): `stores/cubicador.ts`, `services/csgClient.ts` + `csg.worker.ts`, historial en `logic/cubicadorHistory.ts`. La actualización automática espera a que no queden cambios sin guardar (`services/unsavedWrites.ts`). Al hacer C4, `CubicadorView` debe cargarse aparte (`defineAsyncComponent`) para que Three.js no entre en el fragmento principal.
 - **C4 · Visor 3D:** `Viewport3D` partido en componentes/composables; colores desde tokens (`tokenColor`), los tres temas; fragmento aparte precacheado; atajos de teclado solo con la vista activa.
+  - ✅ C4 hecha (28/11/2026): `components/cubicador/` (visor en `viewer/engine.ts`, barra, Medir, cotas) y colores `--ds-cube-*`. Quedan para C5: cotas editables de la pieza sobre el visor, nivel de carga, exportar imagen y los formularios de buque y pozo (hoy se crean con nombre por defecto).
 - **C5 · Paneles:** paleta, lista de piezas, inspector, buque/pozo, factor de captura, nivel de carga, tabla de calibración, exportar PNG; objetivos grandes y acciones abajo.
 - **C6 · Copias:** `.cubi`, `Cubicador.json` en el ZIP y copia automática antes de reemplazar o borrar.
 - **C7 · Manual** dentro de la app, con buscador y botón "?".

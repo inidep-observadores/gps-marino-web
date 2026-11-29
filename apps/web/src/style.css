@@ -65,6 +65,23 @@
   --ds-shadow: 0 1px 2px oklch(0.2 0.01 255 / 0.06), 0 8px 24px -12px oklch(0.2 0.01 255 / 0.16);
   --ds-glass: oklch(1 0 0 / 0.78);
   color-scheme: light;
+  /* Visor 3D del Cubicador (Three.js tampoco entiende oklch: se convierten con `tokenColor`) */
+  --ds-cube-bg: oklch(0.95 0.006 250);
+  --ds-cube-grid: oklch(0.84 0.012 250);
+  --ds-cube-grid-center: oklch(0.62 0.08 250);
+  --ds-cube-axis-x: oklch(0.55 0.21 22);
+  --ds-cube-axis-y: oklch(0.53 0.15 150);
+  --ds-cube-axis-z: oklch(0.52 0.19 258);
+  --ds-cube-solid: oklch(0.58 0.14 245);
+  --ds-cube-selected: oklch(0.72 0.14 225);
+  --ds-cube-subtract: oklch(0.62 0.21 15);
+  --ds-cube-edge: oklch(0.4 0.09 245);
+  --ds-cube-edge-selected: oklch(0.2 0.04 250);
+  --ds-cube-handle: oklch(0.68 0.16 65);
+  --ds-cube-vertex: oklch(0.6 0.15 163);
+  --ds-cube-dim-total: oklch(0.47 0.11 55);
+  --ds-cube-dim-partial: oklch(0.56 0.13 60);
+  --ds-cube-dim-manual: oklch(0.48 0.11 165);
 }
 
 /* Oscuro: negro profundo con lecturas luminosas. */
@@ -102,6 +119,23 @@
   --ds-track-8: oklch(0.74 0.15 300);
   --ds-track-9: oklch(0.74 0.15 355);
   color-scheme: dark;
+  /* Visor 3D del Cubicador (Three.js tampoco entiende oklch: se convierten con `tokenColor`) */
+  --ds-cube-bg: oklch(0.16 0.025 262);
+  --ds-cube-grid: oklch(0.28 0.035 260);
+  --ds-cube-grid-center: oklch(0.55 0.13 245);
+  --ds-cube-axis-x: oklch(0.68 0.2 22);
+  --ds-cube-axis-y: oklch(0.78 0.18 140);
+  --ds-cube-axis-z: oklch(0.7 0.17 255);
+  --ds-cube-solid: oklch(0.56 0.14 242);
+  --ds-cube-selected: oklch(0.76 0.14 232);
+  --ds-cube-subtract: oklch(0.66 0.22 17);
+  --ds-cube-edge: oklch(0.78 0.12 232);
+  --ds-cube-edge-selected: oklch(0.99 0 0);
+  --ds-cube-handle: oklch(0.83 0.16 82);
+  --ds-cube-vertex: oklch(0.77 0.16 163);
+  --ds-cube-dim-total: oklch(0.83 0.16 82);
+  --ds-cube-dim-partial: oklch(0.92 0.1 95);
+  --ds-cube-dim-manual: oklch(0.77 0.16 163);
 }
 
 /*
@@ -150,6 +184,23 @@
   --ds-track-8: oklch(0.58 0.11 300);
   --ds-track-9: oklch(0.58 0.11 355);
   color-scheme: dark;
+  /* Visor 3D del Cubicador (Three.js tampoco entiende oklch: se convierten con `tokenColor`) */
+  --ds-cube-bg: oklch(0.1 0.012 25);
+  --ds-cube-grid: oklch(0.2 0.04 27);
+  --ds-cube-grid-center: oklch(0.35 0.09 27);
+  --ds-cube-axis-x: oklch(0.55 0.18 22);
+  --ds-cube-axis-y: oklch(0.6 0.11 70);
+  --ds-cube-axis-z: oklch(0.5 0.12 340);
+  --ds-cube-solid: oklch(0.42 0.12 28);
+  --ds-cube-selected: oklch(0.6 0.15 35);
+  --ds-cube-subtract: oklch(0.68 0.12 75);
+  --ds-cube-edge: oklch(0.55 0.13 30);
+  --ds-cube-edge-selected: oklch(0.76 0.12 40);
+  --ds-cube-handle: oklch(0.68 0.14 60);
+  --ds-cube-vertex: oklch(0.6 0.11 90);
+  --ds-cube-dim-total: oklch(0.66 0.14 55);
+  --ds-cube-dim-partial: oklch(0.58 0.12 50);
+  --ds-cube-dim-manual: oklch(0.64 0.11 85);
 }
 
 @theme inline {
