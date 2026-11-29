@@ -237,7 +237,8 @@ onBeforeUnmount(unlisten)
           <span v-else-if="!store.volumeIsReal" class="text-sm text-caution" :title="csgMessage">⚠ {{ t('cubicador.approximate') }}</span>
         </div>
 
-        <div class="flex items-center gap-2">
+        <!-- En teléfonos bajos, con un panel abierto, esta fila le deja su lugar -->
+        <div class="flex items-center gap-2" :class="{ '[@media(max-height:640px)]:hidden': dock && !side }">
           <SegmentedControl v-model="store.modelMode" :options="modelModes" :label="t('cubicador.mode.label')" class="min-w-0 flex-1 md:!w-64 md:flex-none short:!w-56" />
           <select v-model="store.viewMode" class="input h-11 w-auto shrink-0" :aria-label="t('cubicador.viewMode.label')">
             <option v-for="m in viewModes" :key="m" :value="m">{{ t(`cubicador.viewMode.${m}`) }}</option>
@@ -281,7 +282,7 @@ onBeforeUnmount(unlisten)
           <aside
             v-else-if="dock"
             class="shrink-0 overflow-y-auto overscroll-contain border-line bg-canvas"
-            :class="side ? 'w-80 border-l short:w-72' : 'h-[55%] border-t'"
+            :class="side ? 'w-80 border-l short:w-72' : 'h-[55%] border-t [@media(max-height:640px)]:h-[65%]'"
             :aria-label="dock === 'level' ? t('cubicador.level.title') : tabs.find((x) => x.id === dock)?.label"
           >
             <FigurePalette v-if="dock === 'figures'" @added="panel = null" />

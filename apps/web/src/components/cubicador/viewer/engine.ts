@@ -179,6 +179,23 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
   const gizmo = new TransformControls(camera, canvas)
   gizmo.rotationSnap = THREE.MathUtils.degToRad(15)
   scene.add(gizmo.getHelper())
+  // Three.js trae el gizmo en rojo, verde, azul y amarillo puros, que de noche encandilan: se tiñe con los del tema
+  function recolorGizmo() {
+    const axes: Record<number, string> = { 0xff0000: palette.axisX, 0x00ff00: palette.axisY, 0x0000ff: palette.axisZ, 0xffff00: palette.handle }
+    const highlight = new THREE.Color(palette.handle)
+    gizmo.getHelper().traverse((object) => {
+      for (const material of [(object as THREE.Mesh).material ?? []].flat()) {
+        const m = material as THREE.MeshBasicMaterial & { _color?: THREE.Color }
+        if (!m.color) continue
+        m.userData.gizmoHex ??= m.color.getHex()
+        // Siempre con `copy`: `set` puede pasar por `setHex`, que abajo queda reemplazado
+        m.color.copy(new THREE.Color(axes[m.userData.gizmoHex as number] ?? palette.edge))
+        delete m._color // color de reposo que recuerda el gizmo
+        m.color.setHex = () => m.color.copy(highlight) // el gizmo solo lo usa para resaltar el eje elegido
+      }
+    })
+  }
+  recolorGizmo()
   let gizmoDragging = false
   let selected: { mesh: THREE.Mesh; edges: THREE.LineSegments } | null = null
 
@@ -856,6 +873,7 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
     vertexMaterial.color.set(palette.vertex)
     activeMaterial.color.set(palette.handleActive)
     highlightMaterial.color.set(palette.vertex)
+    recolorGizmo()
     refresh()
   }
 

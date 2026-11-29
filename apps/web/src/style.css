@@ -981,7 +981,11 @@
 mark.manual-hit {
   @apply rounded-sm bg-caution text-canvas;
 }
-/* De noche, las imágenes claras no deben encandilar */
+/* De noche nada debe encandilar: las capturas (claras) se invierten y se tiñen; los esquemas (oscuros) solo se tiñen.
+   `*='svg'` alcanza también a los SVG que el build incrusta como `data:image/svg+xml` */
 [data-theme='night'] .manual img {
+  filter: invert(1) sepia(1) hue-rotate(-30deg) saturate(2) brightness(0.8);
+}
+[data-theme='night'] .manual img[src*='svg'] {
   filter: brightness(0.55) sepia(1) hue-rotate(-30deg) saturate(2);
 }
