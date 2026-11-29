@@ -305,6 +305,14 @@ export const useCubicadorStore = defineStore('cubicador', () => {
     pushHistorySoon()
   }
 
+  /** Cambia varios valores como un solo paso de deshacer (giros rápidos). */
+  function setValues(id: string, values: Partial<Record<NumericField, number>>) {
+    const b = find(id)
+    if (!b || b.fijada) return
+    const changed = (Object.entries(values) as [NumericField, number][]).filter(([field, v]) => Number.isFinite(v) && b[field] !== v)
+    if (changed.length) commit(() => Object.assign(b, Object.fromEntries(changed)))
+  }
+
   /** El nombre se puede cambiar aun con la pieza fijada. */
   function rename(id: string, name: string) {
     const b = find(id)
@@ -494,7 +502,7 @@ export const useCubicadorStore = defineStore('cubicador', () => {
     viewMode, modelMode, transformMode, showGrid, snapToGrid, gridStep, meshVolume, csgErrors, csgPending, historyPending,
     vessel, hold, block, volume, volumeIsReal, captureFactor, captureKg, captureTons, canUndo, canRedo,
     init, reload, flush, selectVessel, selectHold,
-    addBlock, setValue, rename, removeBlock, duplicateBlock, setOperation, toggleLock, mirrorBlock,
+    addBlock, setValue, setValues, rename, removeBlock, duplicateBlock, setOperation, toggleLock, mirrorBlock,
     beginStretch, stretchBlock, endStretch, resetHold, toggleHidden, showAll, hideAll, undo, redo,
     setShowDimensions, toggleMeasureMode, addDimension, removeDimension, clearDimensions,
     saveVessel, saveHold, removeVessel, removeHold, vesselContents, holdBlockCount,

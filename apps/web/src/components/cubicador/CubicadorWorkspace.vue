@@ -1,28 +1,103 @@
 <script setup lang="ts">
-import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref } from 'vue'
+import { computed, onActivated, onBeforeUnmount, onDeactivated, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Box, Redo2, Ruler, Undo2 } from '@lucide/vue'
-import type { Axis } from '@gpsm/cubicador'
+import { Box, ChevronDown, ListTree, Redo2, Ruler, Shapes, SlidersHorizontal, Undo2 } from '@lucide/vue'
+import { imageFileName, type Axis, type ImageThemeId, type LevelMesh } from '@gpsm/cubicador'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
-import { pendingConfirm, useConfirm } from '@/composables/useConfirm'
+import { useConfirm } from '@/composables/useConfirm'
+import { useMediaQuery } from '@/composables/useMediaQuery'
 import { formatNumber } from '@/i18n/numbers'
+import { shareOrDownload } from '@/services/files'
 import { useCubicadorStore } from '@/stores/cubicador'
 import { useCubicadorPrefsStore } from '@/stores/cubicadorPrefs'
+import { useToastStore } from '@/stores/toast'
 import { useUiStore } from '@/stores/ui'
+import CalibrationSheet from './CalibrationSheet.vue'
+import ExportImageSheet from './ExportImageSheet.vue'
+import FigurePalette from './FigurePalette.vue'
+import LevelPanel from './LevelPanel.vue'
+import PieceEditor from './PieceEditor.vue'
+import PieceList from './PieceList.vue'
+import RecordsSheet, { type RecordTarget } from './RecordsSheet.vue'
 import Viewer3D from './Viewer3D.vue'
 import ViewerToolbar from './ViewerToolbar.vue'
 
-/** Pantalla del Cubicador: buque y pozo, volumen, visor 3D y sus controles. */
+/**
+ * Pantalla del Cubicador. En el teléfono, los paneles (Figuras, Piezas, Editar, Nivel) se abren debajo del visor sin
+ * taparlo; en tablet o apaisado, al costado; en computadora quedan fijos como en la app original.
+ */
 const { t } = useI18n()
 const store = useCubicadorStore()
 const { prefs } = useCubicadorPrefsStore()
 const ui = useUiStore()
+const toast = useToastStore()
 const confirm = useConfirm()
+
+const wide = useMediaQuery('(min-width: 64rem) and (min-height: 541px)')
+const side = useMediaQuery('(min-width: 48rem), (orientation: landscape) and (max-height: 540px)')
 
 const viewer = ref<InstanceType<typeof Viewer3D> | null>(null)
 const toolbar = ref<InstanceType<typeof ViewerToolbar> | null>(null)
 const mirrorOpen = ref(false)
 const loadError = ref('')
+
+type Panel = 'figures' | 'pieces' | 'edit' | 'level'
+const panel = ref<Panel | null>(null)
+const togglePanel = (id: Panel) => (panel.value = panel.value === id ? null : id)
+const tabs = computed(() => [
+  { id: 'figures' as const, label: t('cubicador.panels.figures'), icon: Shapes },
+  { id: 'pieces' as const, label: t('cubicador.panels.pieces', { n: store.blocks.length }), icon: ListTree },
+  { id: 'edit' as const, label: t('cubicador.panels.edit'), icon: SlidersHorizontal },
+])
+/** En computadora solo el nivel de carga cambia de contenido la columna derecha. */
+const dock = computed(() => (wide.value ? null : panel.value))
+
+// --- Buques y pozos ---
+
+const recordsOpen = ref(false)
+const recordsForm = ref<RecordTarget | null>(null)
+function openRecords(form: RecordTarget | null = null) {
+  recordsForm.value = form
+  recordsOpen.value = true
+}
+
+// --- Nivel de carga, tabla e imagen ---
+
+/** Altura de la carga sobre el fondo; `null` = lleno. */
+const level = ref<number | null>(null)
+const levelView = computed(() => (panel.value === 'level' ? { height: level.value } : null))
+const solid = shallowRef<LevelMesh | null>(null)
+const tableOpen = ref(false)
+const imageOpen = ref(false)
+
+watch(() => store.holdId, () => {
+  level.value = null
+  tableOpen.value = false
+})
+watch(() => store.modelMode, (mode) => {
+  if (mode !== 'solidoFinal' && panel.value === 'level') panel.value = null
+})
+watch(() => store.measureMode, (on) => {
+  if (on && panel.value === 'level') panel.value = null
+})
+
+function toggleLevel() {
+  togglePanel('level')
+  if (panel.value === 'level') store.measureMode = false
+}
+
+async function exportImage(theme: ImageThemeId) {
+  imageOpen.value = false
+  // Recién cambiado de modo, el sólido puede estar calculándose todavía
+  const canvas = viewer.value?.snapshot(theme, { grid: prefs.imageGrid, axes: prefs.imageAxes })
+  if (!canvas) return void toast.push(t('cubicador.image.noSolid'), { tone: 'warning' })
+  const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/png'))
+  if (!blob) return void toast.push(t('cubicador.image.failed'), { tone: 'warning' })
+  const file = new File([blob], imageFileName(store.vessel?.name, store.hold?.name), { type: 'image/png' })
+  await shareOrDownload(file, file.name)
+}
+
+// --- Encabezado ---
 
 const modelModes = computed(() => [
   { value: 'edicion' as const, label: t('cubicador.mode.edit') },
@@ -35,10 +110,6 @@ const tonsText = computed(() => `${formatNumber(store.captureTons, 2)} t`)
 const csgMessage = computed(() =>
   (store.csgErrors ?? []).map((e) => t(`cubicador.csg.${e.code}`, { name: e.detail ?? '' })).join(' · '),
 )
-
-// Provisorio hasta los formularios de buque y pozo
-const createVessel = () => store.saveVessel(null, { name: t('cubicador.defaultVesselName', { n: 1 }), captureFactor: 800 })
-const createHold = () => store.saveHold(null, { name: t('cubicador.defaultHoldName', { n: store.holds.length + 1 }), notes: '' })
 
 // --- Teclado (solo con la pestaña a la vista) ---
 
@@ -59,7 +130,7 @@ async function confirmDelete() {
 
 function onKeyDown(e: KeyboardEvent) {
   // Con un diálogo o una hoja abiertos, o escribiendo en un campo, el teclado no es del visor
-  if (pendingConfirm.value || ui.sheet || isEditable(e.target) || !store.holdId) return
+  if (ui.sheet || document.querySelector('dialog[open]') || isEditable(e.target) || !store.holdId) return
   const key = e.key.toLowerCase()
   if (e.ctrlKey || e.metaKey) {
     if (key === 'z' && !e.shiftKey) {
@@ -85,7 +156,8 @@ function onKeyDown(e: KeyboardEvent) {
   else if (key === 'escape') {
     if (store.measureMode) {
       if (!viewer.value?.cancelMeasurePoint()) store.measureMode = false
-    } else if (mirrorOpen.value) mirrorOpen.value = false
+    } else if (panel.value === 'level') panel.value = null
+    else if (mirrorOpen.value) mirrorOpen.value = false
     else store.transformMode = 'translate'
   } else if (key === 'delete') void confirmDelete()
 }
@@ -97,7 +169,11 @@ onMounted(() => {
   store.init().catch((err: unknown) => (loadError.value = err instanceof Error ? err.message : String(err)))
 })
 onActivated(listen)
-onDeactivated(unlisten)
+onDeactivated(() => {
+  unlisten()
+  // Las hojas son diálogos modales: no deben quedar abiertas al cambiar de pestaña
+  recordsOpen.value = tableOpen.value = imageOpen.value = false
+})
 onBeforeUnmount(unlisten)
 </script>
 
@@ -110,40 +186,21 @@ onBeforeUnmount(unlisten)
     <div v-else-if="!store.holdId" class="m-auto flex max-w-xs flex-col items-center gap-3 p-6 text-center">
       <Box class="size-10 text-ink-subtle" aria-hidden="true" />
       <p class="text-sm">{{ t(store.vesselId ? 'cubicador.empty.hold' : 'cubicador.empty.vessel') }}</p>
-      <button type="button" class="btn-primary" @click="store.vesselId ? createHold() : createVessel()">
+      <button type="button" class="btn-primary" @click="openRecords({ kind: store.vesselId ? 'hold' : 'vessel', id: null })">
         {{ t(store.vesselId ? 'cubicador.empty.createHold' : 'cubicador.empty.createVessel') }}
       </button>
     </div>
 
     <template v-else>
-      <div class="flex flex-col gap-1.5 border-b border-line bg-surface px-2.5 py-1.5">
-        <div class="grid grid-cols-2 gap-2">
-          <select
-            class="input h-10 min-w-0"
-            :aria-label="t('cubicador.vessel')"
-            :value="store.vesselId"
-            @change="store.selectVessel(($event.target as HTMLSelectElement).value)"
-          >
-            <option v-for="v in store.vessels" :key="v.id" :value="v.id">{{ v.name }}</option>
-          </select>
-          <select
-            class="input h-10 min-w-0"
-            :aria-label="t('cubicador.hold')"
-            :value="store.holdId"
-            @change="store.selectHold(($event.target as HTMLSelectElement).value)"
-          >
-            <option v-for="h in store.holds" :key="h.id" :value="h.id">{{ h.name }}</option>
-          </select>
-        </div>
-
-        <div class="flex items-center gap-2">
-          <p class="flex min-w-0 flex-1 flex-wrap items-baseline gap-x-2 font-mono" aria-live="polite">
-            <strong class="text-xl" data-testid="cubicador-volume">{{ volumeText }}</strong>
-            <span class="text-ink-muted">{{ tonsText }}</span>
-            <span v-if="store.csgPending" class="text-caption">{{ t('cubicador.calculating') }}</span>
-            <span v-else-if="!store.volumeIsReal" class="text-sm text-caution" :title="csgMessage">⚠ {{ t('cubicador.approximate') }}</span>
-          </p>
-          <div class="flex shrink-0 gap-1">
+      <header class="flex flex-col gap-1.5 border-b border-line bg-surface px-2.5 py-1.5 md:flex-row md:flex-wrap md:items-center md:gap-x-4 short:flex-row short:flex-nowrap short:items-center short:gap-x-2 short:py-1">
+        <div class="flex items-center gap-1 md:contents short:contents">
+          <button type="button" class="input flex h-11 min-w-0 flex-1 items-center gap-2 text-left md:w-72 md:flex-none short:w-40" :title="t('cubicador.records.title')" @click="openRecords()">
+            <span class="min-w-0 flex-1 truncate">
+              <strong>{{ store.vessel?.name }}</strong> · {{ store.hold?.name }}
+            </span>
+            <ChevronDown class="size-4 shrink-0 text-ink-subtle" aria-hidden="true" />
+          </button>
+          <div class="flex shrink-0 md:order-last md:ml-auto short:order-last short:ml-auto">
             <button
               type="button"
               class="icon-btn"
@@ -163,20 +220,93 @@ onBeforeUnmount(unlisten)
             </button>
           </div>
         </div>
-        <p v-if="csgMessage" class="text-sm text-caution">{{ csgMessage }}</p>
+
+        <div class="flex min-w-0 flex-wrap items-center gap-x-3 font-mono" aria-live="polite">
+          <strong class="text-xl" data-testid="cubicador-volume">{{ volumeText }}</strong>
+          <button
+            type="button"
+            class="flex h-8 items-center gap-1.5 rounded-lg px-1.5 text-ink-muted hover:bg-surface-2"
+            :title="t('cubicador.form.factor')"
+            @click="openRecords({ kind: 'vessel', id: store.vesselId })"
+          >
+            {{ tonsText }}<span class="text-[0.7rem] text-ink-subtle short:hidden">× {{ formatNumber(store.captureFactor / 1000, 2) }} t/m³</span>
+          </button>
+          <span v-if="store.csgPending" class="text-caption">{{ t('cubicador.calculating') }}</span>
+          <span v-else-if="!store.volumeIsReal" class="text-sm text-caution" :title="csgMessage">⚠ {{ t('cubicador.approximate') }}</span>
+        </div>
 
         <div class="flex items-center gap-2">
-          <SegmentedControl v-model="store.modelMode" :options="modelModes" :label="t('cubicador.mode.label')" class="min-w-0 flex-1 md:!w-72 md:flex-none" />
+          <SegmentedControl v-model="store.modelMode" :options="modelModes" :label="t('cubicador.mode.label')" class="min-w-0 flex-1 md:!w-64 md:flex-none short:!w-56" />
           <select v-model="store.viewMode" class="input h-11 w-auto shrink-0" :aria-label="t('cubicador.viewMode.label')">
             <option v-for="m in viewModes" :key="m" :value="m">{{ t(`cubicador.viewMode.${m}`) }}</option>
           </select>
         </div>
-      </div>
+        <p v-if="csgMessage" class="w-full text-sm text-caution short:hidden">{{ csgMessage }}</p>
+      </header>
 
-      <div class="min-h-0 flex-1">
-        <Viewer3D ref="viewer" />
+      <div class="flex min-h-0 flex-1 flex-col short:flex-row">
+        <div class="flex min-h-0 min-w-0 flex-1" :class="side ? 'flex-row' : 'flex-col'">
+          <aside v-if="wide" class="w-64 shrink-0 overflow-y-auto border-r border-line bg-canvas 2xl:w-80" :aria-label="t('cubicador.panels.figures')">
+            <FigurePalette />
+          </aside>
+
+          <div class="flex min-h-0 min-w-0 flex-1 flex-col">
+            <div class="min-h-0 flex-1">
+              <Viewer3D ref="viewer" :level="levelView" @solid="solid = $event" />
+            </div>
+            <ViewerToolbar
+              v-show="side || !dock"
+              ref="toolbar"
+              v-model:mirror-open="mirrorOpen"
+              :level-open="panel === 'level'"
+              @view="viewer?.setView($event)"
+              @level="toggleLevel"
+              @image="imageOpen = true"
+            />
+          </div>
+
+          <!-- Columna derecha de computadora -->
+          <aside v-if="wide" class="flex w-80 shrink-0 flex-col border-l border-line bg-canvas">
+            <div v-if="panel === 'level'" class="min-h-0 flex-1 overflow-y-auto">
+              <LevelPanel v-model:level="level" :geometry="solid" @close="panel = null" @table="tableOpen = true" />
+            </div>
+            <template v-else>
+              <div class="min-h-0 flex-1 overflow-y-auto"><PieceEditor @delete="confirmDelete" /></div>
+              <div class="max-h-[40%] shrink-0 overflow-y-auto border-t border-line"><PieceList /></div>
+            </template>
+          </aside>
+
+          <aside
+            v-else-if="dock"
+            class="shrink-0 overflow-y-auto overscroll-contain border-line bg-canvas"
+            :class="side ? 'w-80 border-l short:w-72' : 'h-[55%] border-t'"
+            :aria-label="dock === 'level' ? t('cubicador.level.title') : tabs.find((x) => x.id === dock)?.label"
+          >
+            <FigurePalette v-if="dock === 'figures'" @added="panel = null" />
+            <PieceList v-else-if="dock === 'pieces'" @picked="panel = 'edit'" />
+            <PieceEditor v-else-if="dock === 'edit'" @delete="confirmDelete" />
+            <LevelPanel v-else v-model:level="level" :geometry="solid" @close="panel = null" @table="tableOpen = true" />
+          </aside>
+        </div>
+
+        <nav v-if="!wide" class="grid shrink-0 grid-cols-3 gap-1 border-t border-line bg-surface p-1 short:w-18 short:grid-cols-1 short:content-center short:border-t-0 short:border-l">
+          <button
+            v-for="tab in tabs"
+            :key="tab.id"
+            type="button"
+            class="flex h-11 items-center justify-center gap-1.5 rounded-xl text-sm font-semibold transition active:scale-95 short:h-16 short:flex-col short:gap-1 short:text-[0.68rem]"
+            :class="panel === tab.id ? 'bg-accent/15 text-accent' : 'text-ink-muted hover:bg-surface-2'"
+            :aria-pressed="panel === tab.id"
+            @click="togglePanel(tab.id)"
+          >
+            <component :is="tab.icon" class="size-4" aria-hidden="true" />{{ tab.label }}
+          </button>
+        </nav>
       </div>
-      <ViewerToolbar ref="toolbar" v-model:mirror-open="mirrorOpen" @view="viewer?.setView($event)" />
     </template>
+
+    <RecordsSheet v-model:open="recordsOpen" :form="recordsForm" />
+    <CalibrationSheet v-model:open="tableOpen" :geometry="solid" />
+    <ExportImageSheet v-model:open="imageOpen" @pick="exportImage" />
   </div>
 </template>

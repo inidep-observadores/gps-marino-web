@@ -23,6 +23,9 @@ export function cubePalette() {
     handle: c('handle'),
     handleActive: c('edge-selected'),
     vertex: c('vertex'),
+    level: c('level'),
+    levelCap: c('level-cap'),
+    levelLine: c('level-line'),
   }
 }
 export type CubePalette = ReturnType<typeof cubePalette>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, shallowRef, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { supportsStretch, type ScreenShape } from '@gpsm/cubicador'
+import { supportsStretch, type ImageThemeId, type LevelMesh, type ScreenShape } from '@gpsm/cubicador'
 import { useMediaQuery } from '@/composables/useMediaQuery'
 import { useTheme } from '@/composables/useTheme'
 import { formatNumber } from '@/i18n/numbers'
@@ -9,9 +9,12 @@ import { useCubicadorStore } from '@/stores/cubicador'
 import { useCubicadorPrefsStore } from '@/stores/cubicadorPrefs'
 import DimensionOverlay from './DimensionOverlay.vue'
 import MeasurePanel from './MeasurePanel.vue'
-import { createViewer, type CameraView, type Marker, type StretchLabel, type Viewer } from './viewer/engine'
+import ViewerHelp from './ViewerHelp.vue'
+import { createViewer, type CameraView, type LevelView, type Marker, type StretchLabel, type Viewer } from './viewer/engine'
 
-/** Lienzo 3D con sus cotas, la medida en vivo al estirar y el panel de Medir. */
+/** Lienzo 3D con sus cotas, la medida en vivo al estirar, el panel de Medir y la ayuda. */
+const props = defineProps<{ level: LevelView }>()
+const emit = defineEmits<{ solid: [LevelMesh | null] }>()
 const { t, locale } = useI18n()
 const store = useCubicadorStore()
 const { prefs } = useCubicadorPrefsStore()
@@ -55,7 +58,9 @@ onMounted(() => {
       },
       onStretchLabel: (label) => (stretchLabel.value = label),
       onMeasurePending: (pending) => (measurePending.value = pending),
+      onSolid: (mesh) => emit('solid', mesh),
     })
+    viewer.setLevel(props.level)
     viewer.setGridVisible(store.showGrid)
   } catch (err) {
     console.error('Cubicador: no se pudo iniciar el visor 3D', err)
@@ -65,6 +70,7 @@ onMounted(() => {
 onBeforeUnmount(() => viewer?.dispose())
 onActivated(() => viewer?.requestRender())
 
+watch(() => props.level, (level) => viewer?.setLevel(level))
 watch(() => store.blocks, () => viewer?.refresh(), { deep: true })
 watch(
   () => [store.blockId, store.hiddenIds, store.viewMode, store.modelMode, store.transformMode],
@@ -86,6 +92,7 @@ watch(resolved, () => nextTick(() => {
 
 defineExpose({
   setView: (view: CameraView) => viewer?.setView(view),
+  snapshot: (theme: ImageThemeId, include: { grid: boolean; axes: boolean }) => viewer?.snapshot(theme, include) ?? null,
   /** Esc: primero descarta el punto marcado. */
   cancelMeasurePoint: () => {
     if (!viewer?.hasMeasureStart()) return false
@@ -101,6 +108,7 @@ defineExpose({
     <canvas ref="canvas" class="block size-full cursor-grab touch-none outline-none active:cursor-grabbing" :aria-label="t('cubicador.viewer')"></canvas>
     <p v-if="failed" class="absolute inset-0 grid place-items-center p-6 text-center text-sm text-stop">{{ t('cubicador.noWebgl') }}</p>
     <DimensionOverlay :shapes="shapes" :markers="markers" />
+    <ViewerHelp class="absolute top-2 left-2 z-10 max-md:hidden short:hidden" />
 
     <MeasurePanel
       v-if="store.measureMode"

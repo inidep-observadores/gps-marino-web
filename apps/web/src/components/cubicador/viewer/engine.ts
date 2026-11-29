@@ -8,7 +8,12 @@ import {
   findCorners,
   GEOMETRY_TYPES,
   getHandles,
+  IMAGE_THEMES,
+  exportScale,
   manualDimension,
+  paintDimensions,
+  sectionAt,
+  verticalRange,
   resolveStretch,
   singleAxisHandles,
   snapBlockToBounds,
@@ -16,6 +21,8 @@ import {
   toScreenShapes,
   type Bounds,
   type Dimension,
+  type ImageThemeId,
+  type LevelMesh,
   type Project,
   type ScreenShape,
   type SnapFace,
@@ -54,7 +61,12 @@ export interface EngineOptions {
   onStretchLabel: (label: StretchLabel | null) => void
   /** Medir: hay un primer punto marcado. */
   onMeasurePending: (pending: boolean) => void
+  /** Sólido combinado a la vista ("Vista previa"), o `null`. */
+  onSolid: (mesh: LevelMesh | null) => void
 }
+
+/** Nivel de carga a la vista: altura sobre el fondo en metros; `null` = lleno. */
+export type LevelView = { height: number | null } | null
 
 export type CameraView = 'home' | 'top' | 'front' | 'side'
 
@@ -93,7 +105,9 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
   scene.fog = fog
 
   const camera = new THREE.PerspectiveCamera(45, (container.clientWidth || 1) / (container.clientHeight || 1), 0.1, 150)
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' })
+  // `stencil`: para la tapa del nivel de carga
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, stencil: true, powerPreference: 'high-performance' })
+  renderer.localClippingEnabled = true // para mostrar solo lo que queda bajo el nivel de carga
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2))
   renderer.setSize(container.clientWidth || 1, container.clientHeight || 1, false)
 
@@ -110,7 +124,8 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
   const edgesGroup = new THREE.Group()
   const handlesGroup = new THREE.Group()
   const highlightGroup = new THREE.Group()
-  scene.add(decor, blocksGroup, solidGroup, edgesGroup, handlesGroup, highlightGroup)
+  const levelGroup = new THREE.Group()
+  scene.add(decor, blocksGroup, solidGroup, edgesGroup, handlesGroup, highlightGroup, levelGroup)
 
   const raycaster = new THREE.Raycaster()
   const handleGeometry = new THREE.SphereGeometry(1, 16, 12)
@@ -220,6 +235,9 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
   let solid: THREE.BufferGeometry | null = null
 
   function clearContent() {
+    disposeLevel()
+    if (solid) options.onSolid(null)
+    solidData = null
     blocksGroup.clear()
     solidGroup.clear()
     edgesGroup.children.forEach((line) => {
@@ -272,6 +290,9 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
       edgesGroup.add(edges)
       // Las cotas automáticas son las del pozo completo
       target = { geometry, object: mesh }
+      solidData = { positions: result.positions!, index: result.index }
+      options.onSolid(solidData)
+      renderLevel()
     }
     requestRender()
   }
@@ -316,6 +337,109 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
     gizmo.size = options.isTouch() ? 1.6 : 1.1
     if (attach) gizmo.attach(attach)
     else gizmo.detach()
+  }
+
+  // --- Nivel de carga ---
+  let level: LevelView = null
+  let solidData: LevelMesh | null = null
+  const levelPlane = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0) // se ve lo que está debajo
+
+  /** Las geometrías del sólido son compartidas: solo se liberan las propias. */
+  function disposeLevel() {
+    for (const child of [...levelGroup.children] as THREE.Mesh[]) {
+      if (child.userData.own) child.geometry.dispose()
+      ;(child.material as THREE.Material).dispose()
+      levelGroup.remove(child)
+    }
+  }
+
+  /**
+   * Con el nivel a la vista el pozo queda traslúcido y lo ocupado, macizo hasta el nivel: las paredes recortadas, una
+   * tapa plana a la altura de la carga y el contorno del corte.
+   */
+  function renderLevel() {
+    disposeLevel()
+    const mesh = solidGroup.children[0] as THREE.Mesh | undefined
+    if (!mesh) return requestRender()
+    const active = level !== null && solidData !== null
+    mesh.material = active
+      ? cache.shared('level|ghost', () => new THREE.MeshLambertMaterial({ color: palette.solid, transparent: true, opacity: 0.12, depthWrite: false, side: THREE.DoubleSide }))
+      : cache.composite(store.viewMode)
+    if (!active) return requestRender()
+
+    const { min, max } = verticalRange(solidData!)
+    const height = Math.min(level!.height ?? max - min, max - min)
+    if (height <= 0) return requestRender()
+    const y = min + height
+    // Un pelo por encima: lleno del todo no debe recortar la cara de arriba
+    levelPlane.constant = y + 1e-4
+
+    const walls = new THREE.Mesh(mesh.geometry, new THREE.MeshLambertMaterial({ color: palette.level, clippingPlanes: [levelPlane] }))
+    levelGroup.add(walls, ...levelCap(mesh.geometry, y))
+    const outline = new THREE.BufferGeometry().setFromPoints(sectionAt(solidData!, y - 1e-4).map((p) => new THREE.Vector3(...p)))
+    const line = new THREE.LineSegments(outline, new THREE.LineBasicMaterial({ color: palette.levelLine }))
+    line.userData.own = true
+    levelGroup.add(line)
+    requestRender()
+  }
+
+  /**
+   * Tapa del corte con la plantilla (stencil): se cuentan las caras traseras y delanteras que quedan bajo el nivel; donde
+   * no se compensan se está mirando dentro del sólido, y ahí se pinta un plano a la altura de la carga. Respeta los
+   * huecos de las piezas que restan sin tener que triangular el contorno.
+   */
+  function levelCap(geometry: THREE.BufferGeometry, y: number): THREE.Mesh[] {
+    const counters = (
+      [
+        [THREE.BackSide, THREE.IncrementWrapStencilOp],
+        [THREE.FrontSide, THREE.DecrementWrapStencilOp],
+      ] as const
+    ).map(([side, op]) => {
+      const counter = new THREE.Mesh(
+        geometry,
+        new THREE.MeshBasicMaterial({
+          side,
+          clippingPlanes: [levelPlane],
+          colorWrite: false,
+          depthWrite: false,
+          depthTest: false,
+          stencilWrite: true,
+          stencilFunc: THREE.AlwaysStencilFunc,
+          stencilFail: op,
+          stencilZFail: op,
+          stencilZPass: op,
+        }),
+      )
+      counter.renderOrder = 1
+      return counter
+    })
+
+    geometry.computeBoundingBox()
+    const box = geometry.boundingBox!
+    const size = box.getSize(new THREE.Vector3())
+    const center = box.getCenter(new THREE.Vector3())
+    const cap = new THREE.Mesh(
+      new THREE.PlaneGeometry(size.x * 1.1, size.z * 1.1).rotateX(-Math.PI / 2),
+      new THREE.MeshBasicMaterial({
+        color: palette.levelCap,
+        side: THREE.DoubleSide,
+        stencilWrite: true,
+        stencilRef: 0,
+        stencilFunc: THREE.NotEqualStencilFunc,
+        stencilFail: THREE.ReplaceStencilOp,
+        stencilZFail: THREE.ReplaceStencilOp,
+        stencilZPass: THREE.ReplaceStencilOp,
+      }),
+    )
+    cap.position.set(center.x, y, center.z)
+    cap.renderOrder = 2
+    cap.userData.own = true
+    return [...counters, cap]
+  }
+
+  function setLevel(next: LevelView) {
+    level = next
+    renderLevel()
   }
 
   // --- Imán: caras resaltadas ---
@@ -519,12 +643,19 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
     }))
   }
 
+  /** Cotas que se están mostrando (sin la que se está por marcar). */
+  function visibleDimensions(): Dimension[] {
+    if (!options.showDimensions() && !store.measureMode) return []
+    // Midiendo, las cotas automáticas se apartan para no confundir
+    const dimensions = store.measureMode ? [] : autoOnes()
+    for (const d of store.dimensions) dimensions.push(manualDimension({ a: d.a, b: d.b, eje: d.axis }))
+    return dimensions
+  }
+
   function updateOverlay() {
     const measuring = store.measureMode
     if (!options.showDimensions() && !measuring) return options.onOverlay([], [])
-    // Midiendo, las cotas automáticas se apartan para no confundir
-    const dimensions = measuring ? [] : autoOnes()
-    for (const d of store.dimensions) dimensions.push(manualDimension({ a: d.a, b: d.b, eje: d.axis }))
+    const dimensions = visibleDimensions()
 
     const markers: Marker[] = []
     if (measuring) {
@@ -635,6 +766,82 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
   })
   resizeObserver.observe(container)
 
+  // --- Imagen ---
+
+  /**
+   * Pinta en un canvas aparte lo que se ve (misma cámara, estilo y cotas) con el fondo elegido. Todo ocurre en el mismo
+   * cuadro: la pantalla no parpadea. `null` si todavía no hay sólido.
+   */
+  function snapshot(themeId: ImageThemeId, include: { grid: boolean; axes: boolean }): HTMLCanvasElement | null {
+    const shown = solidGroup.children[0] as THREE.Mesh | undefined
+    if (!shown) return null
+    const theme = IMAGE_THEMES[themeId]
+    const width = container.clientWidth
+    const height = container.clientHeight
+    const scale = exportScale(width, height, window.devicePixelRatio)
+    const output = document.createElement('canvas')
+    output.width = Math.round(width * scale)
+    output.height = Math.round(height * scale)
+    const ctx = output.getContext('2d')!
+
+    // Los colores de la imagen no dependen del tema de la app
+    const imageDecor = floorDecor({
+      ...palette,
+      gridCenter: theme.grid[0],
+      grid: theme.grid[1],
+      axisX: theme.axes[0],
+      axisY: theme.axes[1],
+      axisZ: theme.axes[2],
+    })
+    const [grid, axes] = imageDecor.children as [THREE.Object3D, THREE.Object3D]
+    grid.visible = include.grid
+    axes.visible = include.axes
+    const solidMaterial =
+      store.viewMode === 'alambrico'
+        ? new THREE.MeshBasicMaterial({ color: theme.wireframe, wireframe: true })
+        : (cache.composite(store.viewMode).clone() as THREE.MeshStandardMaterial)
+    solidMaterial.color.set(theme.solid)
+    if (store.viewMode === 'alambrico') solidMaterial.color.set(theme.wireframe)
+    const edgesMaterial = new THREE.LineBasicMaterial({ color: theme.edges })
+
+    const pixelRatio = renderer.getPixelRatio()
+    const background = scene.background
+    const originals: [THREE.Mesh | THREE.LineSegments, THREE.Material | THREE.Material[]][] = []
+    const swap = (object: THREE.Object3D, material: THREE.Material) => {
+      const mesh = object as THREE.Mesh
+      originals.push([mesh, mesh.material])
+      mesh.material = material
+    }
+    try {
+      scene.background = new THREE.Color(theme.background)
+      fog.color.set(theme.background)
+      scene.add(imageDecor)
+      decor.visible = false
+      // Con el nivel de carga a la vista, el pozo sigue traslúcido
+      if (!level) swap(shown, solidMaterial)
+      for (const line of edgesGroup.children) swap(line, edgesMaterial)
+      renderer.setPixelRatio(scale)
+      renderer.render(scene, camera)
+      // Hay que copiar antes de ceder el control: el navegador descarta el cuadro
+      ctx.drawImage(renderer.domElement, 0, 0, output.width, output.height)
+    } finally {
+      for (const [object, material] of originals) object.material = material
+      scene.background = background
+      fog.color.set(palette.background)
+      scene.remove(imageDecor)
+      disposeObject(imageDecor)
+      solidMaterial.dispose()
+      edgesMaterial.dispose()
+      decor.visible = store.showGrid
+      renderer.setPixelRatio(pixelRatio)
+      renderer.render(scene, camera)
+    }
+
+    ctx.scale(output.width / width, output.height / height)
+    paintDimensions(ctx, toScreenShapes(visibleDimensions(), project, options.formatLength), theme)
+    return output
+  }
+
   /** Al cambiar de tema. */
   function recolor() {
     palette = cubePalette()
@@ -686,6 +893,8 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
     setGridVisible,
     resetMeasure,
     hasMeasureStart: () => measureStart !== null,
+    setLevel,
+    snapshot,
     dispose,
   }
 }

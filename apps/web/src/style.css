@@ -82,6 +82,9 @@
   --ds-cube-dim-total: oklch(0.47 0.11 55);
   --ds-cube-dim-partial: oklch(0.56 0.13 60);
   --ds-cube-dim-manual: oklch(0.48 0.11 165);
+  --ds-cube-level: oklch(0.66 0.11 185);
+  --ds-cube-level-cap: oklch(0.8 0.11 180);
+  --ds-cube-level-line: oklch(0.35 0.07 190);
 }
 
 /* Oscuro: negro profundo con lecturas luminosas. */
@@ -136,6 +139,9 @@
   --ds-cube-dim-total: oklch(0.83 0.16 82);
   --ds-cube-dim-partial: oklch(0.92 0.1 95);
   --ds-cube-dim-manual: oklch(0.77 0.16 163);
+  --ds-cube-level: oklch(0.7 0.12 183);
+  --ds-cube-level-cap: oklch(0.85 0.13 181);
+  --ds-cube-level-line: oklch(0.95 0.05 181);
 }
 
 /*
@@ -201,6 +207,9 @@
   --ds-cube-dim-total: oklch(0.66 0.14 55);
   --ds-cube-dim-partial: oklch(0.58 0.12 50);
   --ds-cube-dim-manual: oklch(0.64 0.11 85);
+  --ds-cube-level: oklch(0.45 0.1 70);
+  --ds-cube-level-cap: oklch(0.55 0.11 75);
+  --ds-cube-level-line: oklch(0.75 0.1 80);
 }
 
 @theme inline {
@@ -762,6 +771,12 @@
       height: calc(100dvh - 3.25rem - env(safe-area-inset-top) - 4.25rem - env(safe-area-inset-bottom));
     }
   }
+  /* Apaisado pero ancho (md): no hay barra inferior que restar */
+  @media (orientation: landscape) and (max-height: 540px) and (min-width: 48rem) {
+    .map-screen {
+      height: calc(100dvh - 3.25rem - env(safe-area-inset-top));
+    }
+  }
   .map-night-tint {
     @apply pointer-events-none absolute inset-0 z-[1];
     background: oklch(0.45 0.2 27);
@@ -865,5 +880,53 @@
 @layer utilities {
   .pb-safe {
     padding-bottom: max(1.5rem, env(safe-area-inset-bottom));
+  }
+}
+
+/* ---------- Cubicador: tabla de calibración (en pantalla y en papel) ---------- */
+.calibration-table {
+  @apply w-full border-collapse text-xs tabular-nums;
+}
+.calibration-table th,
+.calibration-table td {
+  border: 1px solid color-mix(in srgb, currentColor 30%, transparent);
+  @apply px-1.5 py-0.5 text-right;
+}
+.calibration-table th {
+  background: color-mix(in srgb, currentColor 10%, transparent);
+  @apply py-1 font-semibold;
+}
+.calibration-heading {
+  display: none;
+}
+.print-sheet {
+  display: none;
+}
+@media print {
+  /* Solo cuando hay una hoja para imprimir: se oculta la aplicación */
+  body:has(> .print-sheet) > :not(.print-sheet) {
+    display: none !important;
+  }
+  html:has(.print-sheet),
+  body:has(> .print-sheet) {
+    height: auto !important;
+    overflow: visible !important;
+    background: white !important;
+  }
+  .print-sheet {
+    display: block;
+    color: black;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .print-sheet .calibration-heading {
+    display: table-row;
+  }
+  .print-sheet tr {
+    break-inside: avoid;
+  }
+  @page {
+    size: A4;
+    margin: 14mm;
   }
 }
