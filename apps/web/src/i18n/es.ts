@@ -516,6 +516,21 @@ export default {
   cubicador: {
     title: 'Cubicador',
     comingSoon: 'Cubicador en preparación: aquí podrás armar los pozos en 3D y calcular su volumen.',
+    saveFailed: 'No se pudo guardar el último cambio del Cubicador.',
+    defaultHoldName: 'Pozo N° {n}',
+    copyName: '{name} (Copia)',
+    figureShort: {
+      caja: 'Caja',
+      cuna_irregular: 'Cuña',
+      cuna_regular: 'Cuña',
+      trapezoide: 'Trapezoide',
+      trapezoide_conico_1: 'Trapezoide',
+      trapezoide_conico_2: 'Trapezoide',
+      cilindro: 'Cilindro',
+      tronco_cono: 'Cilindro',
+      elipsoide: 'Cilindro',
+      piramidal: 'Piramidal',
+    },
   },
   converter: {
     intro: 'Escribe un valor en cualquier unidad y las demás se calculan en el acto. Funciona sin conexión.',

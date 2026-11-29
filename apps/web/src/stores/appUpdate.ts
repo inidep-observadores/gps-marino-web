@@ -3,6 +3,7 @@ import { computed, ref, watch } from 'vue'
 import { registerSW } from 'virtual:pwa-register'
 import { i18n } from '@/i18n'
 import { canApplyUpdate, UPDATE_CHECK_MS } from '@/logic/appUpdate'
+import { unsavedWrites } from '@/services/unsavedWrites'
 import { useToastStore } from './toast'
 import { useTracksStore } from './tracks'
 import { useUiStore } from './ui'
@@ -22,7 +23,7 @@ export const useAppUpdateStore = defineStore('appUpdate', () => {
   let apply: ((reload?: boolean) => Promise<void>) | null = null
   let notified = false
 
-  const safe = computed(() => canApplyUpdate({ recording: !!tracks.recording, sheetOpen: ui.sheet != null }))
+  const safe = computed(() => canApplyUpdate({ recording: !!tracks.recording, sheetOpen: ui.sheet != null, unsaved: unsavedWrites.value }))
 
   function tryApply() {
     if (!waiting.value || !apply) return

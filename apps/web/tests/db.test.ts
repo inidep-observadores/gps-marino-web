@@ -21,7 +21,10 @@ describe('motor SQL y migraciones', () => {
       params: [],
       method: 'all',
     })
-    expect(rows.flat()).toEqual(['__migrations', 'imported_layers', 'meta', 'route_points', 'settings', 'track_points', 'tracks', 'waypoints'])
+    expect(rows.flat()).toEqual([
+      '__migrations', 'hold_blocks', 'hold_dimensions', 'holds', 'imported_layers', 'meta', 'route_points', 'settings', 'track_points',
+      'tracks', 'vessels', 'waypoints',
+    ])
   })
 
   it('una migración que falla no deja cambios a medias', async () => {

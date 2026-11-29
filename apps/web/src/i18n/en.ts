@@ -515,6 +515,21 @@ const en: Messages<typeof es> = {
   cubicador: {
     title: 'Cubicador',
     comingSoon: 'Cubicador is on its way: you will be able to build holds in 3D and calculate their volume.',
+    saveFailed: 'The last Cubicador change could not be saved.',
+    defaultHoldName: 'Hold {n}',
+    copyName: '{name} (copy)',
+    figureShort: {
+      caja: 'Box',
+      cuna_irregular: 'Wedge',
+      cuna_regular: 'Wedge',
+      trapezoide: 'Trapezoid',
+      trapezoide_conico_1: 'Trapezoid',
+      trapezoide_conico_2: 'Trapezoid',
+      cilindro: 'Cylinder',
+      tronco_cono: 'Cylinder',
+      elipsoide: 'Cylinder',
+      piramidal: 'Pyramid',
+    },
   },
   converter: {
     intro: 'Type a value in any unit and the others are calculated instantly. Works offline.',

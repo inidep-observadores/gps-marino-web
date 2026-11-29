@@ -39,7 +39,8 @@ apps/web/
                       engine.ts (motor SQL síncrono sobre sqlite-wasm: lo usan el worker y los tests),
                       worker.ts (SQLite + OPFS opfs-sahpool, expuesto con Comlink), client.ts (Drizzle sqlite-proxy),
                       protocol.ts (API del worker, nombre de archivo por usuario)
-  src/repositories/   waypoints, layers, settings (+ ruta activa): interfaz + implementación Drizzle; reloj inyectable
+  src/repositories/   waypoints, layers, settings (+ ruta activa), tracks, cubicador (buques, pozos, piezas y cotas): interfaz +
+                      implementación Drizzle; reloj inyectable
   src/services/       geolocation (watchPosition → PositionSample; fuente intercambiable), simulatedGeo (solo desarrollo),
                       notify (notificaciones del sistema vía service worker + vibración),
                       files (ZIP con fflate, compartir con Web Share o descargar, leer copias .json/.zip)
@@ -85,7 +86,7 @@ apps/web/
 - Mobile-first; barra inferior en móvil y pestañas en el encabezado desde `md`.
 
 ## Cosas que hay que saber
-- **Herramientas y Cubicador:** la barra principal tiene la pestaña "Herramientas" (`#/herramientas`, `views/ToolsView.vue`) que agrupa Conversor, Beaufort y Cubicador (`TOOL_VIEWS` en `useNavItems.ts`; esas vistas dejan marcada la pestaña). El Cubicador se integra por fases (PLAN.md §9). `packages/cubicador` conserva los nombres en español de las tablas de la app original (`largo`, `tipo_figura`, `operacion`...) y no lleva textos de pantalla: los errores salen como códigos (`CsgIssue`, `CubiError`) y la web los traduce. Sus pruebas son las del original (`.js`) pasadas a Vitest.
+- **Herramientas y Cubicador:** la barra principal tiene la pestaña "Herramientas" (`#/herramientas`, `views/ToolsView.vue`) que agrupa Conversor, Beaufort y Cubicador (`TOOL_VIEWS` en `useNavItems.ts`; esas vistas dejan marcada la pestaña). El Cubicador se integra por fases (PLAN.md §9). `packages/cubicador` conserva los nombres en español de las tablas de la app original (`largo`, `tipo_figura`, `operacion`...) y no lleva textos de pantalla: los errores salen como códigos (`CsgIssue`, `CubiError`) y la web los traduce. Sus pruebas son las del original (`.js`) pasadas a Vitest. El estado está en `stores/cubicador.ts` (las confirmaciones y formularios son de la interfaz) y el cálculo 3D pasa siempre por `services/csgClient.ts`. El store importa Three.js: no importarlo desde módulos que se cargan al arrancar.
 - **SQLite en el navegador:** `@sqlite.org/sqlite-wasm` en un worker con el VFS `opfs-sahpool` (no requiere COOP/COEP). Un solo contexto puede abrir el pool: con la app abierta en dos pestañas del mismo origen, la segunda cae a una base **en memoria** y Ajustes lo informa (`DbInfo.fallbackReason`). Pendiente: coordinar pestañas (Web Locks) si molesta.
 - `@sqlite.org/sqlite-wasm` está excluido de `optimizeDeps` (localiza su `.wasm` relativo al módulo). El `.wasm` se precachea para abrir sin conexión; los workers `sqlite3-worker1` y `sqlite3-opfs-async-proxy` que emite el paquete no se usan y se excluyen del precache.
 - Las migraciones se aplican en el worker al abrir la base (`engine.migrate`, tabla `__migrations`), no con el migrador de Drizzle (lee del sistema de archivos).

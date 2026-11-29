@@ -1,4 +1,5 @@
 import { index, integer, primaryKey, real, sqliteTable, text } from 'drizzle-orm/sqlite-core'
+import type { Axis, BlockDims, BlockPlacement, FigureType, Operation, Vec3 } from '@gpsm/cubicador'
 import type { MarkColor, MarkIcon, LayerFormat } from '@gpsm/shared'
 
 /**
@@ -111,4 +112,58 @@ export const trackPoints = sqliteTable(
     courseDeg: real('course_deg'),
   },
   (t) => [primaryKey({ columns: [t.trackId, t.seq] })],
+)
+
+/** Cubicador: buques y su factor de captura (kg/m³). */
+export const vessels = sqliteTable('vessels', {
+  ...syncColumns,
+  name: text('name').notNull(),
+  captureFactor: real('capture_factor').notNull(),
+})
+
+/** Cubicador: pozos de un buque. */
+export const holds = sqliteTable(
+  'holds',
+  {
+    ...syncColumns,
+    vesselId: text('vessel_id').notNull(),
+    name: text('name').notNull(),
+    notes: text('notes').notNull().default(''),
+    /** Último volumen calculado (m³). Es un dato derivado: no marca `dirty`. */
+    volumeM3: real('volume_m3').notNull().default(0),
+  },
+  (t) => [index('holds_vessel_id_idx').on(t.vesselId)],
+)
+
+/**
+ * Piezas de un pozo. Son datos hijos (como `track_points`): se reemplazan todas juntas en una transacción y el cambio
+ * queda marcado en el pozo.
+ */
+export const holdBlocks = sqliteTable(
+  'hold_blocks',
+  {
+    id: text('id').primaryKey(),
+    holdId: text('hold_id').notNull(),
+    position: integer('position').notNull(),
+    name: text('name').notNull(),
+    figure: text('figure').$type<FigureType>().notNull(),
+    operation: text('operation').$type<Operation>().notNull(),
+    locked: integer('locked', { mode: 'boolean' }).notNull().default(false),
+    /** Medidas (m), posición (m) y giro (rad), con los nombres de `@gpsm/cubicador`. */
+    geometry: text('geometry', { mode: 'json' }).$type<BlockDims & BlockPlacement>().notNull(),
+  },
+  (t) => [index('hold_blocks_hold_id_idx').on(t.holdId)],
+)
+
+/** Cotas puestas a mano en un pozo (datos hijos). `axis` vacío = distancia directa. */
+export const holdDimensions = sqliteTable(
+  'hold_dimensions',
+  {
+    id: text('id').primaryKey(),
+    holdId: text('hold_id').notNull(),
+    a: text('a', { mode: 'json' }).$type<Vec3>().notNull(),
+    b: text('b', { mode: 'json' }).$type<Vec3>().notNull(),
+    axis: text('axis').$type<Axis | ''>().notNull().default(''),
+  },
+  (t) => [index('hold_dimensions_hold_id_idx').on(t.holdId)],
 )
