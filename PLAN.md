@@ -300,6 +300,8 @@ Objetivo: incorporar la funcionalidad completa de **Cubicador** (PWA de cubicaci
 - **C8 · Verificación:** mismos volúmenes que la app original con un `.cubi` de ejemplo, teléfono modesto, tres temas; actualizar `CLAUDE.md`.
   - ✅ C8 hecha (29/11/2026). **Paridad:** `packages/cubicador/tests/fixtures/paridad.cubi` (78 pozos generados con el código de Cubicador, commit `7499572`) da el mismo volumen, nivel de carga y tabla de calibración (`tests/paridad.test.js`), y también al importarlo en la app; lo que exporta GPS Marino se calcula igual en el motor original. **Temas:** de noche, el gizmo de mover y rotar y las capturas del manual ya no usan colores puros ni fondos claros. **Teléfono:** en pantallas bajas el panel abierto gana altura. **Tiempos** (PC, motor idéntico al original, en segundo plano): prismas y cuñas, < 0,2 s hasta 25 piezas; con columnas o tuberías, 0,3 s con 8 y 1 s con 12; con 20 o más figuras curvas, de 10 s en adelante. En un teléfono modesto cabe esperar varias veces más (no medido en un teléfono real).
 
+- **Mejora posterior (30/11/2026):** carga inclinada en el nivel de carga, portada del commit `cfa6d4f` de Cubicador, con paridad de volúmenes.
+
 ### 9.3 Riesgos
 - Three.js + CSG suman ~700 KB al precache.
 - Gizmos y tiradores táctiles con el barco en movimiento: toda acción tiene su campo o botón equivalente.

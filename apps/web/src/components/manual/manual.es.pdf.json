@@ -1,8 +1,8 @@
 {
-  "pdf": "2572d92176ab17d08889d737b9e24cd65174bb41800cfac1a0eaf7feffd4b711",
+  "pdf": "367bca8dac0df2861c7b45d0d7e0598bc8e035fcd14ef44328215e1bac40e445",
   "version": "0.1.0",
   "files": {
-    "src/components/manual/manual.es.md": "631465560917c1204c95cb6c0f7264428a4f68cbfa5386a912f71c36d1d12092",
+    "src/components/manual/manual.es.md": "54ceac127f804b5adf20be770df40df8f4a13a6791840b54539e5d9fdb855cc1",
     "public/icon.svg": "8f0b3b46906a70d85b68041f407d0745b7a4ebe5d3fe2a41b64cf5b5a68152b8",
     "scripts/manual-pdf/styles.css": "bfe1899d0296e000120d203089401048dfb7c59555069f0457f26b7d1a83b7cf",
     "scripts/manual-pdf/generate.mjs": "e3d31b1965dbfa6ccfb4c0d9b1a62fd9cdf13aa250d39930e60c4d8a29636ca1",
@@ -11,7 +11,7 @@
     "src/components/manual/img/beaufort.jpg": "6519c01cc220654014753bfdbd66f2c78866452c09e1bda4189b1a2307917f7d",
     "src/components/manual/img/brujula.jpg": "b0f557e926de28ec226d255b5b936a6a556ce168d5c73bd8c8fdf226fada8a71",
     "src/components/manual/img/calcular-factor.jpg": "e6d195e518f39e87fb7d396df077e8ba1d7f8f55e57c654be561f180216318c7",
-    "src/components/manual/img/calibracion.jpg": "1fe8cfddfd8b880de78f143664109243b0d0fe6348d9121664076e2abd72b2e2",
+    "src/components/manual/img/calibracion.jpg": "ac60433d8f005b3efd6e769d51c8ad8d547334c421d8112ace01ae877892a23a",
     "src/components/manual/img/capas.jpg": "8a721416c9dc86c80127004975a7138efc5a02e776e90f6f8f25a7eb6ad4e7c3",
     "src/components/manual/img/conversor.jpg": "293c0d3b5680dc237571f25abae8ffd67726d819295b2477e0a14e21be303387",
     "src/components/manual/img/copias.jpg": "8a61542a22ef4721aca9f29a4d96e34db0fd96ecf5d59e291cd29bb514fd8b07",
@@ -27,7 +27,7 @@
     "src/components/manual/img/medir.jpg": "b727a2e092dfd0eca35a5a4e4565ffc507cf0b0f80f2a72e0621ddbb5d16d889",
     "src/components/manual/img/modo-estirar.png": "812b2af22494a37662bff1aee12d4985668634e8c3017531d4628972487e8463",
     "src/components/manual/img/navegacion.jpg": "c8cecc1286db3d6537bc6b44ab7ae1475a0f057cd8d3f7edc3055f17fa3acf64",
-    "src/components/manual/img/nivel-carga.jpg": "3625dff58201b1ad4ab1c1ed2293f05b4d640d54712e87f2c9ae966365cbc1f0",
+    "src/components/manual/img/nivel-carga.jpg": "85b1f26c533c6c788b3af7e60d046c261e1442450c5356599a64bdfda866596e",
     "src/components/manual/img/paleta.jpg": "7641ada931426b5c987d68cfc575416bc82c1d71f0b8b025e55dc7e2f2602e71",
     "src/components/manual/img/piezas.jpg": "0984bccc691151e1f22aa241a21530eaec9b92a77e966c0a91dfbd4413f0ebd0",
     "src/components/manual/img/pronostico.jpg": "06bc9c03dbe1da97d411ee000db98b0063cf8f76b5cf332de15be09fb22910d6",

@@ -22,13 +22,14 @@ const n = (v: number) => formatNumber(v, 2)
         <dd class="font-semibold">{{ d.value }}</dd>
       </div>
     </dl>
+    <p class="mb-2 rounded border-2 border-current px-2 py-1.5 text-xs font-bold">{{ t('cubicador.calibration.horizontal') }}</p>
     <p v-if="approximate" class="mb-2 text-xs font-semibold">⚠ {{ t('cubicador.calibration.approximate') }}</p>
 
     <table class="calibration-table">
       <thead>
         <!-- Solo impreso: se repite en cada hoja, por si se separan -->
         <tr class="calibration-heading">
-          <th colspan="5">{{ heading }}</th>
+          <th colspan="5">{{ heading }} · {{ t('cubicador.calibration.horizontalShort') }}</th>
         </tr>
         <tr>
           <th>{{ t('cubicador.calibration.height') }} ({{ t('units.m') }})</th>

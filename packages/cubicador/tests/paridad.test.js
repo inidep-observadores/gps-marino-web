@@ -1,5 +1,5 @@
 // Mismos resultados que la app Cubicador original. `fixtures/paridad.cubi` y `fixtures/paridad.json` se generaron con el
-// código de Cubicador (commit 7499572, three 0.174.0 y three-csg-ts 3.2.0): 78 pozos con todas las figuras, casos
+// código de Cubicador (commit 7499572; `paridad-inclinada.json`, la carga inclinada, con el commit cfa6d4f; three 0.174.0 y three-csg-ts 3.2.0): 78 pozos con todas las figuras, casos
 // límite y 60 combinaciones al azar. No se regeneran con este paquete: si una cuenta deja de coincidir, el error está aquí.
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
@@ -9,7 +9,7 @@ import { openFromBytes, sqlJsCompat } from '../src/cubi/sqliteCompat'
 import { prepararRespaldo } from '../src/cubi/backup'
 import { readCubiData } from '../src/data'
 import { computeCompositeData } from '../src/compute'
-import { volumeBelow, verticalRange } from '../src/level'
+import { volumeBelow, verticalRange, cargoVolume, cargoOutline } from '../src/level'
 import { calibrationRows } from '../src/calibration'
 import { GEOMETRY_TYPES } from '../src/catalog'
 
@@ -51,5 +51,24 @@ test('paridad: volumen, nivel de carga y tabla de calibración de cada pozo', ()
     rows.forEach((r, k) =>
       [r.height, r.volume, r.tons, r.percent].forEach((v, c) => close(v, wanted.calibration[k][c], `${label}, fila ${k}`)),
     )
+  })
+})
+
+test('paridad: carga inclinada (volumen y contorno de la superficie)', () => {
+  const tilted = JSON.parse(fixture('paridad-inclinada.json').toString())
+  assert.equal(tilted.length, holds.length)
+  holds.forEach(({ hold }, i) => {
+    const wanted = tilted[i]
+    assert.equal(hold.name, wanted.hold)
+    const result = computeCompositeData(hold.blocks.map((b, id) => ({ ...b, id })))
+    if (!result.positions) return assert.deepEqual(wanted.volumes, [], `${hold.name}, sin sólido`)
+    const { min, max } = verticalRange(result)
+    let k = 0
+    for (const angle of [-30, -12, -1, 1, 7, 30]) {
+      for (const f of [0.25, 0.6, 1]) {
+        close(cargoVolume(result, min + (max - min) * f, angle), wanted.volumes[k++], `${hold.name}, ${angle}°, altura ${f}`)
+      }
+    }
+    assert.equal(cargoOutline(result, min + (max - min) * 0.6, -12).length, wanted.outline, `${hold.name}, contorno`)
   })
 })

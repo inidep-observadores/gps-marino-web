@@ -1,7 +1,9 @@
 import { test } from 'vitest'
 import assert from 'node:assert/strict'
 import { computeCompositeData } from '../src/compute'
-import { volumeBelow, verticalRange, sectionAt, convertLevel } from '../src/level'
+import {
+  volumeBelow, verticalRange, sectionAt, convertLevel, cargoVolume, cargoOutline, tiltPlane
+} from '../src/level'
 
 const pieza = (props) => ({
   id: 1, nombre: 'p', tipo_figura: 'caja', operacion: 'UNION',
@@ -68,4 +70,46 @@ test('nivel: medir desde el fondo o desde arriba', () => {
   assert.equal(convertLevel(9, 'fondo', 3), 3)
   assert.equal(convertLevel(9, 'arriba', 3), 0)
   assert.equal(convertLevel(-1, 'fondo', 3), 0)
+})
+
+const grados = (a) => Math.tan(a * Math.PI / 180)
+
+test('inclinación: en una caja es el promedio de las alturas de los extremos', () => {
+  const caida = 6 * grados(10)
+  casi(cargoVolume(caja, 3, -10), 5 * 6 * (3 + (3 - caida)) / 2)
+  casi(cargoVolume(caja, 3, 10), cargoVolume(caja, 3, -10))
+  casi(cargoVolume(caja, 2, 0), volumeBelow(caja, 2))
+})
+
+test('inclinación: donde la rampa llega al fondo, el resto queda vacío', () => {
+  // Con 30° y 1 m de alto, la carga ocupa solo 1 / tan(30°) del largo
+  casi(cargoVolume(caja, 1, -30), 5 * 1 * (1 / grados(30)) / 2)
+})
+
+test('inclinación: el signo decide de qué extremo queda la carga', () => {
+  // Cajón que resta, apoyado en el fondo del lado de popa (X negativo)
+  const pozo = computeCompositeData([
+    pieza({ largo: 6, ancho: 5, alto: 3 }),
+    pieza({ id: 2, operacion: 'SUBSTRACCION', largo: 2, ancho: 5, alto: 1, pos_x: -2 })
+  ])
+  // Alta en popa, la carga cae sobre el cajón y entra menos que alta en proa
+  assert.ok(cargoVolume(pozo, 1.5, -15) < cargoVolume(pozo, 1.5, 15) - 5)
+  assert.equal(tiltPlane(pozo, -15).x0, -3)
+  assert.equal(tiltPlane(pozo, 15).x0, 3)
+})
+
+test('inclinación: a igual altura siempre hay menos carga que nivelada', () => {
+  for (const angulo of [-30, -5, 5, 30]) {
+    assert.ok(cargoVolume(caja, 2, angulo) < volumeBelow(caja, 2), String(angulo))
+  }
+})
+
+test('inclinación: el contorno sigue la superficie, con el punto más alto en su extremo', () => {
+  for (const [angulo, extremo] of [[-10, -3], [10, 3]]) {
+    const puntos = cargoOutline(caja, 2.5, angulo)
+    const alto = Math.max(...puntos.map(p => p[1]))
+    casi(alto, 2.5)
+    assert.ok(puntos.filter(p => Math.abs(p[1] - alto) < 1e-6).every(p => Math.abs(p[0] - extremo) < 1e-6))
+    assert.ok(puntos.every(p => Math.abs(p[1] - (2.5 + grados(angulo) * (p[0] - extremo))) < 1e-6))
+  }
 })

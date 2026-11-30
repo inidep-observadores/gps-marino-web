@@ -789,15 +789,28 @@ Arriba se ven el **volumen del pozo** (m³), la **captura estimada** (t) y el fa
 
 1. Pasa a **Vista previa** y toca **Nivel de carga**.
 2. Elige **Desde abajo** (altura de la carga desde el fondo) o **Desde arriba** (lo que **falta para llenar**).
-3. Mueve el **control vertical**, usa **−** y **+**, o escribe la medida.
+3. Mueve el **control vertical**, usa **−** y **+**, o escribe la medida. Es siempre la del **punto más alto de la carga**.
+4. Si la carga quedó en rampa, ajusta la **Inclinación**.
 
 Se pinta la parte ocupada y se ven la **captura estimada**, el **volumen ocupado** y qué porcentaje del pozo representa.
 
-<img src="img/nivel-carga.jpg" alt="Panel Nivel de carga con el control vertical y la parte ocupada pintada en el pozo" width="300">
+<img src="img/nivel-carga.jpg" alt="Panel Nivel de carga con la carga inclinada, más alta en popa" width="300">
 
 Con fondos inclinados, columnas o rampas, **la mitad de la altura no es la mitad de la captura**.
 
-> El cálculo supone una carga **pareja y horizontal**. Si quedó amontonada, mide en varios puntos y usa el promedio. No tiene en cuenta la escora ni el asiento del buque.
+#### Carga inclinada
+
+El pescado suele quedar amontonado del lado de la puerta de carga. **Inclinación** va de **−30° a +30°**, de a 1° (también con **−** y **+**), y arranca en 0: carga pareja.
+
+| Control | La carga es más alta en | Y baja hacia |
+| :--- | :--- | :--- |
+| A la **izquierda** (negativo) | **Popa** | Proa |
+| Al **centro** (0°) | Toda pareja | — |
+| A la **derecha** (positivo) | **Proa** | Popa |
+
+La altura se toma en el extremo más alto y desde allí baja la rampa. Por eso, **a igual altura, una carga inclinada tiene menos volumen** que una pareja. Si la rampa llega al fondo, el resto queda vacío. **Nivelar** vuelve a 0°. La proa es el lado de la flecha roja (eje X); en la vista **Lateral** queda a la **izquierda**.
+
+> El cálculo supone una superficie **plana**, inclinada solo a lo largo del buque. Si el montón es irregular, usa la inclinación promedio. No tiene en cuenta caídas hacia las bandas ni la escora o el asiento del buque. La altura y la inclinación no se guardan.
 
 ### Tabla de calibración para imprimir
 
@@ -806,6 +819,8 @@ Con fondos inclinados, columnas o rampas, **la mitad de la altura no es la mitad
 3. Toca **Imprimir o guardar PDF**.
 
 <img src="img/calibracion.jpg" alt="Tabla de calibración con las columnas Altura, Falta, Volumen, Captura y Lleno" width="300">
+
+> La tabla se calcula siempre para una **carga horizontal (0°)**, aunque hayas puesto una inclinación, y la hoja lo dice en cada página. Para una carga en rampa, usa el panel.
 
 La tabla es una **foto del pozo en ese momento**: si cambias una pieza o el factor, imprímela de nuevo.
 

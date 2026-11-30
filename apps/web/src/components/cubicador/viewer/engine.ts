@@ -12,7 +12,7 @@ import {
   exportScale,
   manualDimension,
   paintDimensions,
-  sectionAt,
+  cargoOutline,
   verticalRange,
   resolveStretch,
   singleAxisHandles,
@@ -23,6 +23,8 @@ import {
   type Dimension,
   type ImageThemeId,
   type LevelMesh,
+  tiltPlane,
+  type TiltPlane,
   type Project,
   type ScreenShape,
   type SnapFace,
@@ -66,7 +68,7 @@ export interface EngineOptions {
 }
 
 /** Nivel de carga a la vista: altura sobre el fondo en metros; `null` = lleno. */
-export type LevelView = { height: number | null } | null
+export type LevelView = { height: number | null; tilt: number } | null
 
 export type CameraView = 'home' | 'top' | 'front' | 'side'
 
@@ -372,7 +374,7 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
 
   /**
    * Con el nivel a la vista el pozo queda traslúcido y lo ocupado, macizo hasta el nivel: las paredes recortadas, una
-   * tapa plana a la altura de la carga y el contorno del corte.
+   * tapa plana (quizás inclinada) donde termina la carga y el contorno del corte.
    */
   function renderLevel() {
     disposeLevel()
@@ -388,12 +390,16 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
     const height = Math.min(level!.height ?? max - min, max - min)
     if (height <= 0) return requestRender()
     const y = min + height
-    // Un pelo por encima: lleno del todo no debe recortar la cara de arriba
-    levelPlane.constant = y + 1e-4
+    // Se ve lo que cumple y <= alto + pendiente · (x − x0). Un pelo por encima: lleno del todo no debe recortar la cara
+    // de arriba
+    const surface = tiltPlane(solidData!, level!.tilt)
+    const norm = Math.hypot(surface.slope, 1)
+    levelPlane.normal.set(surface.slope / norm, -1 / norm, 0)
+    levelPlane.constant = (y - surface.slope * surface.x0 + 1e-4) / norm
 
     const walls = new THREE.Mesh(mesh.geometry, new THREE.MeshLambertMaterial({ color: palette.level, clippingPlanes: [levelPlane] }))
-    levelGroup.add(walls, ...levelCap(mesh.geometry, y))
-    const outline = new THREE.BufferGeometry().setFromPoints(sectionAt(solidData!, y - 1e-4).map((p) => new THREE.Vector3(...p)))
+    levelGroup.add(walls, ...levelCap(mesh.geometry, y, surface))
+    const outline = new THREE.BufferGeometry().setFromPoints(cargoOutline(solidData!, y - 1e-4, level!.tilt).map((p) => new THREE.Vector3(...p)))
     const line = new THREE.LineSegments(outline, new THREE.LineBasicMaterial({ color: palette.levelLine }))
     line.userData.own = true
     levelGroup.add(line)
@@ -405,7 +411,7 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
    * no se compensan se está mirando dentro del sólido, y ahí se pinta un plano a la altura de la carga. Respeta los
    * huecos de las piezas que restan sin tener que triangular el contorno.
    */
-  function levelCap(geometry: THREE.BufferGeometry, y: number): THREE.Mesh[] {
+  function levelCap(geometry: THREE.BufferGeometry, y: number, surface: TiltPlane): THREE.Mesh[] {
     const counters = (
       [
         [THREE.BackSide, THREE.IncrementWrapStencilOp],
@@ -435,8 +441,11 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
     const box = geometry.boundingBox!
     const size = box.getSize(new THREE.Vector3())
     const center = box.getCenter(new THREE.Vector3())
+    // Inclinado, el plano tiene que ser más largo para cubrir el mismo largo del pozo
     const cap = new THREE.Mesh(
-      new THREE.PlaneGeometry(size.x * 1.1, size.z * 1.1).rotateX(-Math.PI / 2),
+      new THREE.PlaneGeometry(size.x * 1.1 * Math.hypot(surface.slope, 1), size.z * 1.1)
+        .rotateX(-Math.PI / 2)
+        .rotateZ(Math.atan(surface.slope)),
       new THREE.MeshBasicMaterial({
         color: palette.levelCap,
         side: THREE.DoubleSide,
@@ -448,7 +457,7 @@ export function createViewer(container: HTMLElement, canvas: HTMLCanvasElement, 
         stencilZPass: THREE.ReplaceStencilOp,
       }),
     )
-    cap.position.set(center.x, y, center.z)
+    cap.position.set(center.x, y + surface.slope * (center.x - surface.x0), center.z)
     cap.renderOrder = 2
     cap.userData.own = true
     return [...counters, cap]

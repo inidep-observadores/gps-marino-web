@@ -87,6 +87,53 @@ export function sectionAt(mesh: LevelMesh, h: number): Vec3[] {
   return points
 }
 
+/** Inclinación máxima de la carga, en grados hacia cada lado. */
+export const MAX_TILT = 30
+
+export interface TiltPlane {
+  slope: number
+  x0: number
+}
+
+/**
+ * Superficie de una carga inclinada a lo largo del buque (proa es +X): y = h + slope · (x − x0), donde h es su punto más
+ * alto.
+ *
+ * - angle < 0: el punto más alto está en popa y la carga baja hacia proa.
+ * - angle > 0: el punto más alto está en proa y la carga baja hacia popa.
+ *
+ * x0 es el extremo del pozo donde está ese punto: ahí pivota.
+ */
+export function tiltPlane({ positions }: LevelMesh, angle: number): TiltPlane {
+  let x0 = angle > 0 ? -Infinity : Infinity
+  for (let i = 0; i < positions.length; i += 3) {
+    x0 = angle > 0 ? Math.max(x0, positions[i]!) : Math.min(x0, positions[i]!)
+  }
+  return { slope: Math.tan((angle * Math.PI) / 180), x0: Number.isFinite(x0) ? x0 : 0 }
+}
+
+/**
+ * Deforma la malla para que la superficie inclinada quede horizontal. Es un corte (shear): no cambia los volúmenes, así
+ * que el resto de las cuentas sirve igual para cargas inclinadas.
+ */
+export function shearLevel(mesh: LevelMesh, { slope, x0 }: TiltPlane): LevelMesh {
+  if (!slope) return mesh
+  const positions = Float64Array.from(mesh.positions)
+  for (let i = 0; i < positions.length; i += 3) positions[i + 1]! -= slope * (positions[i]! - x0)
+  return { positions, index: mesh.index }
+}
+
+/** Volumen de una carga cuyo punto más alto está en h, inclinada `angle` grados. */
+export function cargoVolume(mesh: LevelMesh, h: number, angle = 0): number {
+  return volumeBelow(shearLevel(mesh, tiltPlane(mesh, angle)), h)
+}
+
+/** Contorno de la superficie de la carga, para dibujarlo. */
+export function cargoOutline(mesh: LevelMesh, h: number, angle = 0): Vec3[] {
+  const plane = tiltPlane(mesh, angle)
+  return sectionAt(shearLevel(mesh, plane), h).map(([x, y, z]) => [x, y + plane.slope * (x - plane.x0), z])
+}
+
 export type LevelReference = 'fondo' | 'arriba'
 
 /**

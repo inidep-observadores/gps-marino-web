@@ -63,15 +63,18 @@ function openRecords(form: RecordTarget | 'copies' | null = null) {
 
 // --- Nivel de carga, tabla e imagen ---
 
-/** Altura de la carga sobre el fondo; `null` = lleno. */
+/** Altura del punto más alto de la carga sobre el fondo; `null` = lleno. */
 const level = ref<number | null>(null)
-const levelView = computed(() => (panel.value === 'level' ? { height: level.value } : null))
+/** Inclinación de la carga, en grados. Ni esta ni la altura se guardan. */
+const tilt = ref(0)
+const levelView = computed(() => (panel.value === 'level' ? { height: level.value, tilt: tilt.value } : null))
 const solid = shallowRef<LevelMesh | null>(null)
 const tableOpen = ref(false)
 const imageOpen = ref(false)
 
 watch(() => store.holdId, () => {
   level.value = null
+  tilt.value = 0
   tableOpen.value = false
 })
 watch(() => store.modelMode, (mode) => {
@@ -238,7 +241,7 @@ onBeforeUnmount(unlisten)
         </div>
 
         <!-- En teléfonos bajos, con un panel abierto, esta fila le deja su lugar -->
-        <div class="flex items-center gap-2" :class="{ '[@media(max-height:640px)]:hidden': dock && !side }">
+        <div class="flex items-center gap-2" :class="{ hidden: dock === 'level' && !side, '[@media(max-height:640px)]:hidden': dock && dock !== 'level' && !side }">
           <SegmentedControl v-model="store.modelMode" :options="modelModes" :label="t('cubicador.mode.label')" class="min-w-0 flex-1 md:!w-64 md:flex-none short:!w-56" />
           <select v-model="store.viewMode" class="input h-11 w-auto shrink-0" :aria-label="t('cubicador.viewMode.label')">
             <option v-for="m in viewModes" :key="m" :value="m">{{ t(`cubicador.viewMode.${m}`) }}</option>
@@ -271,7 +274,7 @@ onBeforeUnmount(unlisten)
           <!-- Columna derecha de computadora -->
           <aside v-if="wide" class="flex w-80 shrink-0 flex-col border-l border-line bg-canvas">
             <div v-if="panel === 'level'" class="min-h-0 flex-1 overflow-y-auto">
-              <LevelPanel v-model:level="level" :geometry="solid" @close="panel = null" @table="tableOpen = true" />
+              <LevelPanel v-model:level="level" v-model:tilt="tilt" :geometry="solid" @close="panel = null" @table="tableOpen = true" />
             </div>
             <template v-else>
               <div class="min-h-0 flex-1 overflow-y-auto"><PieceEditor @delete="confirmDelete" /></div>
@@ -282,13 +285,13 @@ onBeforeUnmount(unlisten)
           <aside
             v-else-if="dock"
             class="shrink-0 overflow-y-auto overscroll-contain border-line bg-canvas"
-            :class="side ? 'w-80 border-l short:w-72' : 'h-[55%] border-t [@media(max-height:640px)]:h-[65%]'"
+            :class="side ? ['w-80 border-l', dock === 'level' ? 'short:w-[28rem]' : 'short:w-72'] : ['border-t [@media(max-height:640px)]:h-[65%]', dock === 'level' ? 'h-[65%]' : 'h-[55%]']"
             :aria-label="dock === 'level' ? t('cubicador.level.title') : tabs.find((x) => x.id === dock)?.label"
           >
             <FigurePalette v-if="dock === 'figures'" @added="panel = null" />
             <PieceList v-else-if="dock === 'pieces'" @picked="panel = 'edit'" />
             <PieceEditor v-else-if="dock === 'edit'" @delete="confirmDelete" />
-            <LevelPanel v-else v-model:level="level" :geometry="solid" @close="panel = null" @table="tableOpen = true" />
+            <LevelPanel v-else v-model:level="level" v-model:tilt="tilt" :geometry="solid" @close="panel = null" @table="tableOpen = true" />
           </aside>
         </div>
 
