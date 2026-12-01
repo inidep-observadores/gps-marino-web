@@ -190,3 +190,13 @@ describe('exportadores', () => {
     expect(row).toContain(',3.25,145,fishFins,blue,1')
   })
 })
+
+describe('íconos de fauna en las copias', () => {
+  it('Flutter recibe un índice que conoce y la web recupera el ícono', () => {
+    const list = ['seaTurtle', 'whale', 'seabird', 'seaLion', 'shrimp'].map((icon) => wp({ icon: icon as Waypoint['icon'] }))
+    const records = JSON.parse(toMogJson(list))
+    expect(records.map((r: { markIcon: number }) => r.markIcon)).toEqual([7, 7, 7, 7, 8])
+    expect(records[4].iconKey).toBeUndefined()
+    expect(parseMogJson(toMogJson(list)).records.map((r) => r.input.icon)).toEqual(list.map((w) => w.icon))
+  })
+})

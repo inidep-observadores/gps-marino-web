@@ -175,6 +175,10 @@ const en: Messages<typeof es> = {
       faceTired: 'Tired',
       thumbsUp: 'Like',
       thumbsDown: 'Dislike',
+      seaTurtle: 'Sea turtle',
+      whale: 'Whale',
+      seabird: 'Seabird',
+      seaLion: 'Sea lion',
     },
   },
   waypoints: {

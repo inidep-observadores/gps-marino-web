@@ -176,6 +176,10 @@ export default {
       faceTired: 'Cansado',
       thumbsUp: 'Me gusta',
       thumbsDown: 'No me gusta',
+      seaTurtle: 'Tortuga marina',
+      whale: 'Ballena',
+      seabird: 'Ave marina',
+      seaLion: 'Lobo marino',
     },
   },
   waypoints: {

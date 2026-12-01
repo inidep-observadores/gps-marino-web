@@ -15,8 +15,9 @@ import {
 } from '../src'
 
 describe('marcas compatibles con la app Flutter', () => {
-  it('mantiene los 35 íconos y 5 colores del enum original', () => {
-    expect(MARK_ICONS).toHaveLength(35)
+  it('mantiene los 35 íconos y 5 colores del enum original; los propios van al final', () => {
+    expect(MARK_ICONS.indexOf('thumbsDown')).toBe(34)
+    expect(MARK_ICONS.slice(35)).toEqual(['seaTurtle', 'whale', 'seabird', 'seaLion'])
     expect(MARK_COLORS).toHaveLength(5)
     expect(new Set(MARK_ICONS).size).toBe(MARK_ICONS.length)
   })
@@ -38,7 +39,7 @@ describe('marcas compatibles con la app Flutter', () => {
   })
 
   it('ida y vuelta índice ↔ clave', () => {
-    MARK_ICONS.forEach((_, i) => expect(markIconToLegacy(markIconFromLegacy(i))).toBe(i))
+    MARK_ICONS.slice(0, 35).forEach((_, i) => expect(markIconToLegacy(markIconFromLegacy(i))).toBe(i))
     MARK_COLORS.forEach((_, i) => expect(markColorToLegacy(markColorFromLegacy(i))).toBe(i))
   })
 })

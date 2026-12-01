@@ -1,4 +1,3 @@
-import type { IconDefinition } from '@fortawesome/free-solid-svg-icons'
 import {
   faAnchor,
   faArrowsToEye,
@@ -37,12 +36,13 @@ import {
   faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import type { MarkColor, MarkIcon } from '@gpsm/shared'
+import { seaLion, seaTurtle, seabird, whale, type MarkIconShape } from './faunaIcons'
 
 /**
  * Íconos de marca de los waypoints: los mismos glifos de Font Awesome que usa la app Flutter.
- * Solo se importan estos 35 (el resto del paquete queda fuera del bundle).
+ * Solo se importan estos 35 (el resto del paquete queda fuera del bundle); la fauna marina son dibujos propios.
  */
-export const MARK_ICON_DEFS: Record<MarkIcon, IconDefinition> = {
+export const MARK_ICON_DEFS: Record<MarkIcon, MarkIconShape> = {
   locationDot: faLocationDot,
   mapPin: faMapPin,
   xmark: faXmark,
@@ -78,6 +78,10 @@ export const MARK_ICON_DEFS: Record<MarkIcon, IconDefinition> = {
   faceTired: faFaceTired,
   thumbsUp: faThumbsUp,
   thumbsDown: faThumbsDown,
+  seaTurtle,
+  whale,
+  seabird,
+  seaLion,
 }
 
 /** Clase de texto (token del tema) de cada color de marca. `system` = color de tinta. */

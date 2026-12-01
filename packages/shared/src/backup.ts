@@ -1,6 +1,6 @@
 import { z } from 'zod'
 import type { Waypoint, WaypointInput } from './domain'
-import { isMarkColor, isMarkIcon, markColorFromLegacy, markColorToLegacy, markIconFromLegacy, markIconToLegacy } from './marks'
+import { FLUTTER_ICON_COUNT, MARK_ICONS, isMarkColor, isMarkIcon, markColorFromLegacy, markColorToLegacy, markIconFromLegacy, markIconToLegacy } from './marks'
 
 /**
  * Copia de seguridad de ubicaciones en el formato `MogData.json` de la app Flutter, para que las copias
@@ -28,6 +28,8 @@ export interface MogRecord {
   ver_en_mapa: boolean
   uuid?: string
   updated?: number
+  /** Clave del ícono cuando Flutter no lo conoce (`markIcon` lleva entonces el de reemplazo). */
+  iconKey?: string
 }
 
 /** Ubicaciones → texto JSON de la copia (formato Flutter + `uuid`). `id: 0` = Flutter les asigna id nuevo. */
@@ -45,6 +47,7 @@ export function toMogJson(list: readonly Waypoint[]): string {
     ver_en_mapa: w.visible,
     uuid: w.id,
     updated: w.updatedAt,
+    ...(MARK_ICONS.indexOf(w.icon) >= FLUTTER_ICON_COUNT && { iconKey: w.icon }),
   }))
   return JSON.stringify(records)
 }
@@ -64,6 +67,7 @@ const recordSchema = z.object({
   color: z.union([z.number().int(), z.string()]).nullish(),
   ver_en_mapa: z.boolean().nullish(),
   uuid: z.string().nullish(),
+  iconKey: z.string().nullish(),
 })
 
 export interface ParsedBackupRecord {
@@ -89,6 +93,7 @@ function parseFecha(v: string | number): number | null {
 }
 
 function icon(r: z.infer<typeof recordSchema>) {
+  if (isMarkIcon(r.iconKey)) return r.iconKey
   if (r.markIcon != null) return markIconFromLegacy(r.markIcon)
   if (typeof r.icon === 'number') return markIconFromLegacy(r.icon)
   if (isMarkIcon(r.icon)) return r.icon

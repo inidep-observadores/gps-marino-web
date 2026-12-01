@@ -41,9 +41,19 @@ export const MARK_ICONS = [
   'faceTired',
   'thumbsUp',
   'thumbsDown',
+  // De acá en adelante, propios de la web: la app Flutter no los conoce
+  'seaTurtle',
+  'whale',
+  'seabird',
+  'seaLion',
 ] as const
 
 export type MarkIcon = (typeof MARK_ICONS)[number]
+
+/** Cuántos íconos tiene el enum de Flutter: al restaurar, un índice mayor lo hace fallar. */
+export const FLUTTER_ICON_COUNT = 35
+/** Con qué ícono ve la app Flutter los que no conoce. */
+export const FLUTTER_FALLBACK_ICON: MarkIcon = 'fishFins'
 
 /** `system` = sin color propio: se dibuja con el color de tinta del tema. */
 export const MARK_COLORS = ['system', 'red', 'green', 'blue', 'orange'] as const
@@ -75,5 +85,8 @@ export function markColorFromLegacy(
 }
 
 /** Clave → índice del enum de Flutter (para exportar copias que la app móvil pueda leer). */
-export const markIconToLegacy = (icon: MarkIcon): number => MARK_ICONS.indexOf(icon)
+export const markIconToLegacy = (icon: MarkIcon): number => {
+  const index = MARK_ICONS.indexOf(icon)
+  return index < FLUTTER_ICON_COUNT ? index : MARK_ICONS.indexOf(FLUTTER_FALLBACK_ICON)
+}
 export const markColorToLegacy = (color: MarkColor): number => MARK_COLORS.indexOf(color)

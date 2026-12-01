@@ -1,8 +1,8 @@
 {
-  "pdf": "76d75af82f249945bf3acddc457cb6d78977160c7aebe80202559e357bb9148a",
+  "pdf": "eed9c16825534e30cdfa0187045c2c6bf86f8ebbf86115fb759a1dea629e5f4a",
   "version": "0.1.0",
   "files": {
-    "src/components/manual/manual.es.md": "0229b68f97ad206e5f28cc1ab8ed44415a98fca4be38fcde24491d503871ae1a",
+    "src/components/manual/manual.es.md": "26d8b5a0a4043a754604bc1f78c815a3e2f0ead0c744171bb47b4dae91db96ef",
     "public/icon.svg": "8f0b3b46906a70d85b68041f407d0745b7a4ebe5d3fe2a41b64cf5b5a68152b8",
     "scripts/manual-pdf/styles.css": "bfe1899d0296e000120d203089401048dfb7c59555069f0457f26b7d1a83b7cf",
     "scripts/manual-pdf/generate.mjs": "e3d31b1965dbfa6ccfb4c0d9b1a62fd9cdf13aa250d39930e60c4d8a29636ca1",
@@ -23,6 +23,7 @@
     "src/components/manual/img/ejes.svg": "d0825b7d6e613f22c698d252f0d346b43461dbb69abdcf2f82da586d102ea09d",
     "src/components/manual/img/espejo-concepto.svg": "c05ac246da81693ff8f3731da64cb685796cb3d613d748e3c27488b503a9bf0b",
     "src/components/manual/img/gps.jpg": "3f92ea2a217913285b59a2de9b43974bd58beb558ad79b21ecc5668d74fd2443",
+    "src/components/manual/img/iconos.jpg": "2fe826c3a5a323497f1bed60df1c2eee4980e027bd57f330dab9d1f95c8f3ba3",
     "src/components/manual/img/isobaras.jpg": "f719a8ec47b767bea39864ae80704a159853d959b0e4df4105c80c17a1550bca",
     "src/components/manual/img/mapa-calor.jpg": "05652f7e31bc3c3525c937320bed3a1e261d9534f46ed6a0b22ffa9268c115aa",
     "src/components/manual/img/mapa.jpg": "e131880b8c19b22cee9c2f184cfa4b1789245173eab76c124484454591b73433",

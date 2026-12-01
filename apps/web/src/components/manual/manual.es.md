@@ -206,6 +206,12 @@ Cada fila muestra el ícono, la fecha y hora, la descripción y la posición; a 
 
 Si hay cambios sin guardar, la app pregunta antes de cerrar.
 
+**Avistajes e interacciones:** junto al pez y el langostino están los íconos de **tortuga marina**, **ballena**, **ave marina** y **lobo marino**.
+
+<img src="img/iconos.jpg" alt="Los íconos de marca, con la tortuga marina, la ballena, el ave marina y el lobo marino" width="300">
+
+La app móvil anterior (Marine Onboard GPS) no los conoce: al restaurar allí una copia, esos puntos se ven con el ícono del pez. En esta app se conservan.
+
 ### Seleccionar varias
 
 Con el botón **Seleccionar** (o manteniendo apretada una fila) aparece una barra con **Todas**, **Mostrar** y **Ocultar** en el mapa, **Exportar** y **Eliminar**. Eliminar no se puede deshacer.
