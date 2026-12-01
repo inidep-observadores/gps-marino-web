@@ -11,12 +11,8 @@ import {
 } from '@gpsm/shared'
 import { i18n } from '@/i18n'
 import { useDatabaseStore } from './database'
-import { cubicadorChanged } from '@/services/cubicadorBackup'
 
 const LIST_KEY = 'waypoints.list'
-const BACKUP_KEY = 'backup.lastAt'
-/** Días sin copia de seguridad a partir de los cuales se sugiere hacer una. */
-export const BACKUP_REMINDER_DAYS = 7
 
 /**
  * Ubicaciones guardadas: lista en memoria sincronizada con SQLite, orden/búsqueda y selección múltiple.
@@ -32,13 +28,6 @@ export const useWaypointsStore = defineStore('waypoints', () => {
   const descending = ref(DEFAULT_LIST_OPTIONS.descending)
   const query = ref('')
   const selected = ref<Set<string>>(new Set())
-  const lastBackupAt = ref<number | null>(null)
-  /** Buques del Cubicador: la copia de seguridad también los cubre. */
-  const cubicadorVessels = ref(0)
-  async function countVessels() {
-    cubicadorVessels.value = (await (await database.ready()).cubicador.vessels()).length
-  }
-  watch(cubicadorChanged, () => void countVessels())
 
   const repo = async () => (await database.ready()).waypoints
 
@@ -48,8 +37,6 @@ export const useWaypointsStore = defineStore('waypoints', () => {
     const prefs = await repos.settings.get<{ order?: WaypointOrder; descending?: boolean }>(LIST_KEY, {})
     order.value = prefs.order ?? order.value
     descending.value = prefs.descending ?? descending.value
-    lastBackupAt.value = await repos.settings.get<number | null>(BACKUP_KEY, null)
-    await countVessels()
     loaded.value = true
   }
 
@@ -109,17 +96,6 @@ export const useWaypointsStore = defineStore('waypoints', () => {
     return n
   }
 
-  async function markBackup() {
-    lastBackupAt.value = Date.now()
-    await (await database.ready()).settings.set(BACKUP_KEY, lastBackupAt.value)
-  }
-
-  const backupDue = computed(
-    () =>
-      (items.value.length > 0 || cubicadorVessels.value > 0) &&
-      (lastBackupAt.value == null || Date.now() - lastBackupAt.value > BACKUP_REMINDER_DAYS * 86_400_000),
-  )
-
   // Selección múltiple
   const selectMode = computed(() => selected.value.size > 0)
   const isSelected = (id: string) => selected.value.has(id)
@@ -142,9 +118,6 @@ export const useWaypointsStore = defineStore('waypoints', () => {
     selected,
     selectMode,
     selectedList,
-    lastBackupAt,
-    cubicadorVessels,
-    backupDue,
     load,
     byId,
     create,
@@ -152,7 +125,6 @@ export const useWaypointsStore = defineStore('waypoints', () => {
     remove,
     setVisible,
     restore,
-    markBackup,
     isSelected,
     toggle,
     selectAll,

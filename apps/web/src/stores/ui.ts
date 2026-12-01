@@ -2,8 +2,9 @@ import type { CubicadorData } from '@gpsm/cubicador/data'
 import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import type { ParsedBackup, PositionSample, WaypointInput } from '@gpsm/shared'
+import type { ReadBackup } from '@/services/fullBackup'
 
-export type SheetId = 'settings' | 'waypoint' | 'destination' | 'export' | 'restore' | 'mapSettings' | 'layers' | 'pointForecast' | 'manual' | 'changelog'
+export type SheetId = 'settings' | 'waypoint' | 'destination' | 'export' | 'restore' | 'mapSettings' | 'layers' | 'pointForecast' | 'manual' | 'changelog' | 'fullRestore'
 export type ViewId = 'gps' | 'waypoints' | 'map' | 'tracks' | 'tools' | 'compass' | 'converter' | 'beaufort' | 'cubicador'
 
 /** Hash de cada vista: permite volver con el botón "atrás" y abrir una vista directo desde la PWA. */
@@ -39,14 +40,17 @@ export const useUiStore = defineStore('ui', () => {
   const sheet = ref<SheetId | null>(null)
   const view = ref<ViewId>(viewFromHash(window.location.hash))
   const editing = shallowRef<WaypointEditTarget | null>(null)
-  /** Ids a exportar (vacío = todas). `backup` abre la hoja con la copia de seguridad elegida. */
-  const exportRequest = shallowRef<{ ids: string[]; backup: boolean }>({ ids: [], backup: false })
+  /** Ids a exportar (vacío = todas). */
+  const exportRequest = shallowRef<{ ids: string[] }>({ ids: [] })
   /** Copia leída, esperando que el usuario elija combinar o reemplazar. */
   /** Punto cuyo pronóstico muestra la hoja `pointForecast`. */
   const forecastPoint = shallowRef<{ lat: number; lon: number } | null>(null)
   /** De dónde sale el punto del pronóstico: el cursor del mapa o la posición del GPS. */
   const forecastSource = ref<'cursor' | 'gps'>('cursor')
   const pendingRestore = shallowRef<{ fileName: string; backup: ParsedBackup; cubicador: CubicadorData | null } | null>(null)
+
+  /** Copia completa leída, esperando confirmación. */
+  const pendingFull = shallowRef<{ fileName: string; read: Extract<ReadBackup, { kind: 'full' }> } | null>(null)
 
   window.addEventListener('hashchange', () => {
     view.value = viewFromHash(window.location.hash)
@@ -85,8 +89,8 @@ export const useUiStore = defineStore('ui', () => {
     open('waypoint')
   }
 
-  function openExport(ids: string[] = [], backup = false) {
-    exportRequest.value = { ids, backup }
+  function openExport(ids: string[] = []) {
+    exportRequest.value = { ids }
     open('export')
   }
 
@@ -96,10 +100,15 @@ export const useUiStore = defineStore('ui', () => {
     open('pointForecast')
   }
 
+  function openFullRestore(fileName: string, read: Extract<ReadBackup, { kind: 'full' }>) {
+    pendingFull.value = { fileName, read }
+    open('fullRestore')
+  }
+
   function openRestore(fileName: string, backup: ParsedBackup, cubicador: CubicadorData | null = null) {
     pendingRestore.value = { fileName, backup, cubicador }
     open('restore')
   }
 
-  return { sheet, view, editing, exportRequest, pendingRestore, forecastPoint, forecastSource, open, close, go, openNewWaypoint, openBlankWaypoint, openWaypoint, openExport, openRestore, openPointForecast }
+  return { sheet, view, editing, exportRequest, pendingRestore, forecastPoint, forecastSource, open, close, go, openNewWaypoint, openBlankWaypoint, openWaypoint, openExport, openRestore, openPointForecast, pendingFull, openFullRestore }
 })

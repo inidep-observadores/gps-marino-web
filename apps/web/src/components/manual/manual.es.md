@@ -220,14 +220,14 @@ Con el botón **Seleccionar** (o manteniendo apretada una fila) aparece una barr
 
 ### Exportar
 
-**Exportar o copiar** genera un archivo con todas las ubicaciones (o las seleccionadas):
+**Exportar ubicaciones** genera un archivo con todas (o las seleccionadas). Para resguardar toda la app usa la [copia de seguridad](#18-copias-de-seguridad-y-datos).
 
 | Formato | Para qué |
 | :--- | :--- |
-| **Copia de seguridad (JSON)** | Restaurar en esta app o en la app móvil Marine Onboard GPS. Es un ZIP; si se exportan todas, incluye el Cubicador |
 | **GPX** | Plotters, equipos GPS y apps de navegación |
 | **KML** | Google Earth y Google My Maps |
 | **CSV** | Excel, LibreOffice o Google Sheets |
+| **Para Marine Onboard GPS (JSON)** | La app móvil anterior. Es un ZIP con `MogData.json` |
 
 Si el navegador lo permite aparece **Compartir**; si no, el archivo queda en Descargas.
 
@@ -861,6 +861,7 @@ Se abren con el botón de ajustes de arriba a la derecha.
 | Sección | Qué contiene |
 | :--- | :--- |
 | **Apariencia** | Tema (Sistema, Claro, Oscuro, Nocturno) e idioma (español o inglés) |
+| **Copia de seguridad** | [Guardar y restaurar](#18-copias-de-seguridad-y-datos) todo lo de la app |
 | **Rutas** | Aviso de arribo, distancia de aviso, avisar en cada punto y permiso de notificaciones |
 | **Almacenamiento** | Si la base está guardada y protegida, cuántos registros hay y el espacio usado |
 | **Instalar la app** | Cuando el navegador lo permite |
@@ -878,30 +879,40 @@ Si **Almacenamiento** dice que el navegador podría borrar los datos, instala la
 
 Los datos viven en el navegador de ese dispositivo. Si se borran los datos del navegador, o se pierde o se rompe el equipo, también se pierden. La única protección real es **exportar un archivo** y guardarlo en otro lugar: correo, un pendrive o una carpeta compartida.
 
-### Qué incluye cada copia
+### La copia de seguridad
 
-| Datos | Cómo se resguardan |
-| :--- | :--- |
-| Ubicaciones | Copia de seguridad (ZIP) |
-| Cubicador | La misma copia, o archivos `.cubi` |
-| Derrotas | Se exportan una por una desde la pestaña Derrotas |
-| Capas importadas | Conserva los archivos originales para importarlos de nuevo |
-| Ruta activa y ajustes | No se exportan |
+Está en **Ajustes → Copia de seguridad**. Un solo archivo ZIP guarda **todo lo de la app**:
 
-### La copia completa
+- Ubicaciones, derrotas con todos sus puntos y capas importadas.
+- Cubicador: buques, pozos, piezas, cotas y copias automáticas.
+- Ruta activa, ajustes del mapa y de las capas, tema, idioma y demás preferencias.
 
-En **Ubicaciones**, toca **Exportar o copiar** y elige **Copia de seguridad**. Si pasan más de 7 días sin copiar, esa pestaña lo recuerda.
+**No incluye** los mapas descargados para usar sin conexión (se vuelven a bajar) ni los permisos del navegador.
 
-### Restaurar una copia
+<img src="img/copia.jpg" alt="Ajustes con la sección Copia de seguridad: Guardar copia y Restaurar copia" width="300">
 
-En **Ubicaciones**, toca **Restaurar copia** y elige el archivo (`.zip` o `.json`, también de la app móvil). Elige:
+**Guardar copia** deja el archivo `KitABordo-fecha-hora.zip` en Descargas; si el navegador lo permite, **Compartir** lo envía a otra app. Si pasan más de 7 días sin copiar, aparece un punto en el botón de Ajustes y un aviso.
+
+### Pasar todo a otro dispositivo
+
+1. En el dispositivo actual, **Ajustes → Guardar copia**.
+2. Envía el archivo al nuevo (correo, mensajería, cable o pendrive).
+3. En el nuevo, instala la app y entra en **Ajustes → Restaurar copia**.
+4. Elige el archivo y toca **Restaurar todo**. La app se recarga con tus datos.
+5. Conéctate para volver a descargar los mapas que necesites.
+
+### Restaurar sobre datos que ya existen
+
+Se muestra qué trae la copia y puedes elegir:
 
 | Opción | Qué hace |
 | :--- | :--- |
-| **Combinar** | Agrega lo que no esté, sin duplicar |
-| **Reemplazar** | Deja solo lo que trae la copia (pide confirmación) |
+| **Restaurar todo** | El dispositivo queda igual que la copia, ajustes incluidos (pide confirmación) |
+| **Combinar** | Agrega lo que falta, sin duplicar. No cambia lo que ya tienes ni los ajustes |
 
-Si la copia trae el Cubicador, la misma elección vale para sus buques y pozos.
+No se puede restaurar mientras se graba una derrota.
+
+También se pueden restaurar las **copias anteriores** y las de la app móvil (`.zip` o `.json`): traen solo ubicaciones y, a veces, el Cubicador.
 
 ### Archivos .cubi: la app Cubicador
 
@@ -1000,7 +1011,7 @@ Revisa que estén activados y que las notificaciones estén permitidas. Con la a
 La app está abierta en otra pestaña, o el navegador no permite guardar (por ejemplo en modo privado). Cierra la otra pestaña y vuelve a cargar.
 
 **Al restaurar dice que el archivo no es una copia válida.**
-Se espera `MogData.json` o un ZIP que lo contenga. Los `.cubi` se importan desde el Cubicador.
+Se espera el ZIP de la copia de seguridad (o `MogData.json`, de la app móvil). Los `.cubi` se importan desde el Cubicador.
 
 **Borré ubicaciones por error.**
 Solo se recuperan restaurando una copia.

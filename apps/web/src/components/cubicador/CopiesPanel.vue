@@ -114,7 +114,7 @@ async function restore(copy: AutoCopy) {
 
 function fullBackup() {
   emit('done')
-  ui.openExport([], true)
+  ui.open('settings')
 }
 
 const hasData = computed(() => store.vessels.length > 0)

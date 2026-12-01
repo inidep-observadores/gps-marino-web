@@ -1,4 +1,5 @@
 export * from './backup'
+export * from './fullBackup'
 export * from './domain'
 export * from './exporters'
 export * from './format'

@@ -10,6 +10,7 @@ import { useLayersStore } from './stores/layers'
 import { useMapStore } from './stores/map'
 import { useNavigationStore } from './stores/navigation'
 import { usePrefsStore } from './stores/prefs'
+import { useToastStore } from './stores/toast'
 import { useTrackPlayerStore } from './stores/trackPlayer'
 import { useTracksStore } from './stores/tracks'
 import { useWaypointsStore } from './stores/waypoints'
@@ -75,6 +76,13 @@ if (import.meta.env.DEV) {
 }
 
 app.mount('#app')
+
+// Tras restaurar una copia la app se recarga: el aviso se muestra al volver
+const restored = sessionStorage.getItem('gpsm.restored')
+if (restored) {
+  sessionStorage.removeItem('gpsm.restored')
+  useToastStore().push(i18n.global.t(restored === 'done' ? 'backup.restored' : 'restore.nothingNew'), { tone: 'success', timeoutMs: 8000 })
+}
 
 // Busca versiones nuevas de la app y las instala sola cuando es seguro (solo con service worker: producción).
 if (import.meta.env.PROD) useAppUpdateStore().start()

@@ -2,6 +2,7 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef } from 'vue'
 import { openDatabase, type AppDatabase } from '@/db/client'
 import type { DbInfo } from '@/db/protocol'
+import { createBackupRepository, type BackupRepository } from '@/repositories/backup'
 import { createCubicadorRepository, type CubicadorRepository } from '@/repositories/cubicador'
 import { createLayerRepository, type LayerRepository } from '@/repositories/layers'
 import { createRouteRepository, createSettingsRepository, type RouteRepository, type SettingsRepository } from '@/repositories/settings'
@@ -15,6 +16,7 @@ export interface Repositories {
   route: RouteRepository
   tracks: TrackRepository
   cubicador: CubicadorRepository
+  backup: BackupRepository
 }
 
 export function createRepositories(db: AppDatabase): Repositories {
@@ -25,6 +27,7 @@ export function createRepositories(db: AppDatabase): Repositories {
     route: createRouteRepository(db),
     tracks: createTrackRepository(db),
     cubicador: createCubicadorRepository(db),
+    backup: createBackupRepository(db),
   }
 }
 

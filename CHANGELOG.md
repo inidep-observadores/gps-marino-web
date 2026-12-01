@@ -4,6 +4,17 @@ Cambios de **Kit a Bordo** (antes *GPS Marino*), del más nuevo al más antiguo.
 
 Los números siguen el [versionado semántico](https://semver.org/lang/es/): `mayor.menor.parche`. Mientras la app esté en `0.x`, el número del medio sube con cada función nueva o cambio apreciable y el último con las correcciones. Las versiones anteriores a la 0.11.0 se numeraron después, a partir de la historia del proyecto.
 
+## [0.12.0] - 2026-11-30
+
+### Agregado
+
+- **Copia de seguridad de toda la app** (ubicaciones, derrotas, capas, Cubicador, ruta, ajustes y preferencias) para recuperarlo todo en otro dispositivo.
+- Aviso de copia pendiente en el botón de Ajustes.
+
+### Cambiado
+
+- La copia de seguridad pasa de Ubicaciones a **Ajustes**. En Ubicaciones queda la exportación de ubicaciones.
+
 ## [0.11.0] - 2026-11-30
 
 ### Agregado

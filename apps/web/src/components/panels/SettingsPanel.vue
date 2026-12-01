@@ -2,6 +2,7 @@
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { Database, Download, History, Monitor, Moon, MoonStar, Palette, Sun } from '@lucide/vue'
+import BackupSection from '@/components/backup/BackupSection.vue'
 import RouteSettings from '@/components/panels/RouteSettings.vue'
 import SegmentedControl, { type SegmentOption } from '@/components/ui/SegmentedControl.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
@@ -81,6 +82,8 @@ const builtAt = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle
         <SegmentedControl v-model="prefs.locale" :options="localeOptions" :label="t('settings.language')" />
       </div>
     </section>
+
+    <BackupSection />
 
     <RouteSettings />
 

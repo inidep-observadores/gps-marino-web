@@ -1,21 +1,19 @@
 <script setup lang="ts">
-import { CUBICADOR_FILE_NAME, parseCubicadorJson } from '@gpsm/cubicador/data'
 import { computed, onBeforeUnmount, onDeactivated, ref, watch } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarDays, FileUp, ListChecks, MapPinned, Plus, Search, Shapes, ShieldAlert, Share2, Type } from '@lucide/vue'
-import { BackupFormatError, groupByDay, parseMogJson, type WaypointOrder } from '@gpsm/shared'
+import { ArrowDownWideNarrow, ArrowUpNarrowWide, CalendarDays, ListChecks, MapPinned, Plus, Search, Shapes, ShieldAlert, Share2, Type } from '@lucide/vue'
+import { groupByDay, type WaypointOrder } from '@gpsm/shared'
 import CardSection from '@/components/ui/CardSection.vue'
 import SegmentedControl, { type SegmentOption } from '@/components/ui/SegmentedControl.vue'
 import SelectionBar from '@/components/waypoints/SelectionBar.vue'
 import WaypointRow from '@/components/waypoints/WaypointRow.vue'
-import { readBackupText, readZipEntry } from '@/services/files'
-import { useToastStore } from '@/stores/toast'
+import { useBackupStore } from '@/stores/backup'
 import { useUiStore } from '@/stores/ui'
 import { useWaypointsStore } from '@/stores/waypoints'
 
 /**
  * Pestaña Ubicaciones (lista de waypoints de la app Flutter): búsqueda sin acentos, orden por fecha/nombre/ícono,
- * selección múltiple (botón o pulsación larga), exportar y restaurar copias.
+ * selección múltiple (botón o pulsación larga) y exportar. La copia de seguridad está en Ajustes.
  * Pensada para teléfonos modestos con miles de registros: se dibujan de a `PAGE` filas a medida que se baja.
  */
 const PAGE = 150
@@ -23,7 +21,7 @@ const PAGE = 150
 const { t, d } = useI18n()
 const store = useWaypointsStore()
 const ui = useUiStore()
-const toast = useToastStore()
+const backup = useBackupStore()
 
 const sortOptions = computed<SegmentOption<WaypointOrder>[]>(() => [
   { value: 'date', label: t('waypoints.byDate'), icon: CalendarDays },
@@ -55,28 +53,7 @@ const dayLabel = (day: string) => {
   return d(new Date(y!, m! - 1, dd!), { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' })
 }
 
-const lastBackup = computed(() => (store.lastBackupAt ? d(store.lastBackupAt, { dateStyle: 'medium' }) : null))
-
-// Restaurar copia: el input queda oculto; sin `accept` porque en Android filtra mal los .json/.zip.
-const fileInput = ref<HTMLInputElement | null>(null)
-async function onFile(e: Event) {
-  const input = e.target as HTMLInputElement
-  const file = input.files?.[0]
-  input.value = ''
-  if (!file) return
-  try {
-    const backup = parseMogJson(await readBackupText(file))
-    const json = await readZipEntry(file, CUBICADOR_FILE_NAME)
-    const cubicador = json ? parseCubicadorJson(json) : null
-    if (!backup.records.length && !cubicador?.vessels.length) {
-      toast.push(t('restore.empty'), { tone: 'warning' })
-      return
-    }
-    ui.openRestore(file.name, backup, cubicador?.vessels.length ? cubicador : null)
-  } catch (err) {
-    toast.push(t(err instanceof BackupFormatError ? 'restore.invalid' : 'restore.unreadable'), { tone: 'warning', timeoutMs: 6000 })
-  }
-}
+const lastBackup = computed(() => (backup.lastAt ? d(backup.lastAt, { dateStyle: 'medium' }) : null))
 
 function startSelection() {
   const first = store.visibleList[0]
@@ -110,21 +87,15 @@ function startSelection() {
         <button type="button" class="btn-primary hidden md:inline-flex" @click="ui.openBlankWaypoint()">
           <Plus class="size-4" aria-hidden="true" />{{ t('waypoints.new') }}
         </button>
-        <!-- Copias de seguridad: los datos viven solo en este teléfono -->
-        <div class="flex flex-wrap items-center gap-2">
-          <button type="button" class="chip" :disabled="!store.items.length && !store.cubicadorVessels" @click="ui.openExport([], true)">
-            <Share2 class="size-4" aria-hidden="true" />{{ t('waypoints.exportAll') }}
-          </button>
-          <button type="button" class="chip" @click="fileInput?.click()">
-            <FileUp class="size-4" aria-hidden="true" />{{ t('waypoints.restore') }}
-          </button>
-          <input ref="fileInput" type="file" accept=".geojson,.json,.gpx,.zip,.dbf,application/*,text/*" class="sr-only" tabindex="-1" aria-hidden="true" @change="onFile" />
-        </div>
-        <p v-if="store.backupDue" class="flex items-start gap-2 rounded-2xl bg-caution/10 px-3.5 py-2.5 text-sm" data-status="yellow">
+        <button v-if="store.items.length" type="button" class="chip self-start" @click="ui.openExport([])">
+          <Share2 class="size-4" aria-hidden="true" />{{ t('waypoints.exportAll') }}
+        </button>
+        <!-- Los datos viven solo en este teléfono -->
+        <p v-if="backup.due" class="flex items-start gap-2 rounded-2xl bg-caution/10 px-3.5 py-2.5 text-sm" data-status="yellow">
           <ShieldAlert class="mt-0.5 size-4 shrink-0 text-status" aria-hidden="true" />
           <span>
             {{ lastBackup ? t('waypoints.backupOld', { date: lastBackup }) : t('waypoints.backupNever') }}
-            <button type="button" class="font-semibold text-accent underline underline-offset-2" @click="ui.openExport([], true)">
+            <button type="button" class="font-semibold text-accent underline underline-offset-2" @click="ui.open('settings')">
               {{ t('waypoints.backupNow') }}
             </button>
           </span>

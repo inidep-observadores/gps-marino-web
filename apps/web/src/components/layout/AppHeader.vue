@@ -3,10 +3,12 @@ import { useI18n } from 'vue-i18n'
 import { CircleHelp, Settings2 } from '@lucide/vue'
 import AppLogo from '@/components/layout/AppLogo.vue'
 import AppNav from '@/components/layout/AppNav.vue'
+import { useBackupStore } from '@/stores/backup'
 import { useUiStore } from '@/stores/ui'
 
 const { t } = useI18n()
 const ui = useUiStore()
+const backup = useBackupStore()
 </script>
 
 <template>
@@ -34,12 +36,14 @@ const ui = useUiStore()
         </button>
         <button
           type="button"
-          class="icon-btn"
-          :aria-label="t('settings.title')"
-          :title="t('settings.title')"
+          class="icon-btn relative"
+          :aria-label="backup.due ? `${t('settings.title')}: ${t('backup.pending')}` : t('settings.title')"
+          :title="backup.due ? t('backup.pending') : t('settings.title')"
           @click="ui.open('settings')"
         >
           <Settings2 class="size-[1.15rem]" />
+          <!-- Aviso de copia pendiente (el texto va en la etiqueta del botón) -->
+          <span v-if="backup.due" class="absolute top-2 right-2 size-2 rounded-full bg-caution" aria-hidden="true"></span>
         </button>
       </div>
     </div>

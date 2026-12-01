@@ -50,6 +50,8 @@ export interface CubicadorRepository {
   exportData(): Promise<CubicadorData>
   /** En una sola transacción. Devuelve cuántos buques y pozos se agregaron. */
   importData(data: CubicadorData, mode: ImportMode): Promise<{ vessels: number; holds: number }>
+  /** Las sentencias de `importData` sin ejecutarlas: la copia completa las suma a su propia transacción. */
+  importStatements(data: CubicadorData, mode: ImportMode): Promise<{ statements: unknown[]; added: { vessels: number; holds: number } }>
 
   /** Buques vigentes, en el orden en que se crearon. */
   vessels(): Promise<Vessel[]>
@@ -160,6 +162,12 @@ export function createCubicadorRepository(db: AppDatabase, clock: Clock = system
     },
 
     async importData(data, mode) {
+      const { statements, added } = await repository.importStatements(data, mode)
+      if (statements.length) await db.batch(statements as unknown as Parameters<typeof db.batch>[0])
+      return added
+    },
+
+    async importStatements(data, mode) {
       const current = await repository.exportData()
       const localVessels = new Map(current.vessels.map((v) => [v.id!, v]))
       const localHolds = new Set(current.vessels.flatMap((v) => v.holds.map((h) => h.id!)))
@@ -214,8 +222,7 @@ export function createCubicadorRepository(db: AppDatabase, clock: Clock = system
           }
         }
       }
-      if (statements.length) await db.batch(statements as unknown as Parameters<typeof db.batch>[0])
-      return added
+      return { statements, added }
     },
 
     async vessels() {
