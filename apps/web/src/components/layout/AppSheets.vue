@@ -17,6 +17,7 @@ import { useUiStore, type SheetId } from '@/stores/ui'
 
 // El manual (texto, imágenes y lector de Markdown) se carga recién al abrirlo
 const ManualContent = defineAsyncComponent(() => import('@/components/manual/ManualContent.vue'))
+const ChangelogContent = defineAsyncComponent(() => import('@/components/changelog/ChangelogContent.vue'))
 
 /** Todas las hojas modales de la app, controladas por `ui.sheet`, más los avisos y el diálogo de confirmación. */
 const { t } = useI18n()
@@ -37,6 +38,7 @@ const mapSettings = bind('mapSettings')
 const layersSheet = bind('layers')
 const forecastSheet = bind('pointForecast')
 const manual = bind('manual')
+const changelog = bind('changelog')
 
 // F1 abre o cierra el manual desde cualquier pantalla (salvo con otra hoja o diálogo abiertos)
 function onKeyDown(e: KeyboardEvent) {
@@ -88,6 +90,9 @@ const waypointKey = computed(() =>
   <BaseSheet v-model:open="forecastSheet" :title="t('pointForecast.title')">
     <!-- La clave recrea el panel (y su pedido) para cada punto. -->
     <PointForecastPanel v-if="forecastSheet && ui.forecastPoint" :key="`${ui.forecastPoint.lat},${ui.forecastPoint.lon}`" :lat="ui.forecastPoint.lat" :lon="ui.forecastPoint.lon" />
+  </BaseSheet>
+  <BaseSheet v-model:open="changelog" :title="t('changelog.title')" size="xl">
+    <ChangelogContent v-if="changelog" />
   </BaseSheet>
   <BaseSheet v-model:open="manual" :title="t('manual.title')" size="xl">
     <ManualContent v-if="manual" />

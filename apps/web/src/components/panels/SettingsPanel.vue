@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
-import { Database, Download, Monitor, Moon, MoonStar, Palette, Sun } from '@lucide/vue'
+import { Database, Download, History, Monitor, Moon, MoonStar, Palette, Sun } from '@lucide/vue'
 import RouteSettings from '@/components/panels/RouteSettings.vue'
 import SegmentedControl, { type SegmentOption } from '@/components/ui/SegmentedControl.vue'
 import StatusPill from '@/components/ui/StatusPill.vue'
 import { usePwaInstall } from '@/composables/usePwaInstall'
 import { useDatabaseStore } from '@/stores/database'
 import { usePrefsStore, type Locale, type ThemePreference } from '@/stores/prefs'
+import { useUiStore } from '@/stores/ui'
 import type { Status } from '@/types'
 
 const { t, locale } = useI18n()
 const prefs = usePrefsStore()
 const database = useDatabaseStore()
+const ui = useUiStore()
 const { available: canInstall, requestInstall } = usePwaInstall()
 
 const themeOptions = computed<SegmentOption<ThemePreference>[]>(() => [
@@ -61,6 +63,8 @@ onMounted(async () => {
 })
 
 const version = __APP_VERSION__
+const commit = __APP_COMMIT__
+const builtAt = computed(() => new Intl.DateTimeFormat(locale.value, { dateStyle: 'medium', timeStyle: 'short', hour12: false }).format(new Date(__BUILD_TIME__)))
 </script>
 
 <template>
@@ -115,6 +119,13 @@ const version = __APP_VERSION__
       <p class="text-caption text-center">{{ t('settings.installHint') }}</p>
     </section>
 
-    <p class="numeric text-center text-[0.7rem] text-ink-subtle">{{ t('settings.version', { version }) }}</p>
+    <div class="flex flex-col items-center gap-2">
+      <button type="button" class="btn-ghost" @click="ui.open('changelog')">
+        <History class="size-4" aria-hidden="true" />{{ t('changelog.title') }}
+      </button>
+      <p class="numeric text-center text-[0.7rem] text-ink-subtle" data-testid="app-version">
+        {{ t('settings.version', { version }) }} · {{ builtAt }}<template v-if="commit"> · {{ commit }}</template>
+      </p>
+    </div>
   </div>
 </template>

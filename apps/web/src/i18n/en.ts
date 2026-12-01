@@ -1061,6 +1061,9 @@ const en: Messages<typeof es> = {
     pdfError: 'The PDF could not be downloaded.',
     spanishOnly: 'The manual is available in Spanish only.',
   },
+  changelog: {
+    title: "What's new",
+  },
   settings: {
     title: 'Settings',
     appearance: 'Appearance',

@@ -3,7 +3,7 @@ import { defineStore } from 'pinia'
 import { ref, shallowRef } from 'vue'
 import type { ParsedBackup, PositionSample, WaypointInput } from '@gpsm/shared'
 
-export type SheetId = 'settings' | 'waypoint' | 'destination' | 'export' | 'restore' | 'mapSettings' | 'layers' | 'pointForecast' | 'manual'
+export type SheetId = 'settings' | 'waypoint' | 'destination' | 'export' | 'restore' | 'mapSettings' | 'layers' | 'pointForecast' | 'manual' | 'changelog'
 export type ViewId = 'gps' | 'waypoints' | 'map' | 'tracks' | 'tools' | 'compass' | 'converter' | 'beaufort' | 'cubicador'
 
 /** Hash de cada vista: permite volver con el botón "atrás" y abrir una vista directo desde la PWA. */

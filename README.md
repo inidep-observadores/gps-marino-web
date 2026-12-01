@@ -31,6 +31,8 @@ Fase 5 (en curso): descarga de zonas del mapa para usar sin conexión y capa de 
 
 Fase 6 terminada: pronóstico de un punto del mapa (viento, ráfagas, olas y mar de fondo, con gráficos) y registro de derrota (grabación, dibujo en el mapa y exportación GPX). Próximo: fase 7 (API NestJS) de la etapa 2.
 
+Historial de versiones: [CHANGELOG.md](CHANGELOG.md).
+
 ## Despliegue del frontend en Netlify
 
 El repositorio trae `netlify.toml` listo: en Netlify, **Add new site → Import from Git**, elegir el repo y dejar los valores por defecto

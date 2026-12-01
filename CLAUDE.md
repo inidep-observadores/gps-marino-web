@@ -20,6 +20,14 @@ Se usa **sobre todo en el teléfono, a bordo de buques de pesca y sin Internet**
 
 Antes de dar algo por terminado: `pnpm build && pnpm test`.
 
+## Versiones y novedades
+Cada push a `main` publica la app: **todo cambio que note el usuario sube la versión y suma su entrada**.
+1. `apps/web/package.json` → `version` (SemVer; en `0.x`: MINOR = función nueva o cambio apreciable, PATCH = corrección. El paso a `1.0.0` lo decide el usuario).
+2. `CHANGELOG.md` (raíz) → entrada nueva arriba, `## [x.y.z] - AAAA-MM-DD` con `### Agregado / Cambiado / Corregido`, en lenguaje de usuario (sin nombres de archivos ni de librerías). Se muestra en la app (Ajustes → Novedades).
+3. `pnpm manual:pdf` (la portada lleva la versión).
+
+No llevan entrada los cambios solo internos (pruebas, documentación, refactorizaciones). `tests/changelog.test.ts` falla si la entrada de arriba no coincide con `package.json`. El commit y la fecha de compilación se inyectan solos (`vite.config.ts`).
+
 ## Estructura
 ```
 packages/shared/      TS puro (sin Vue ni Nest), con tests: dominio + esquemas zod (domain.ts), íconos/colores de marca

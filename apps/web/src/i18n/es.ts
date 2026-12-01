@@ -1062,6 +1062,9 @@ export default {
     pdfError: 'No se pudo descargar el PDF.',
     spanishOnly: 'El manual está disponible solo en español.',
   },
+  changelog: {
+    title: 'Novedades',
+  },
   settings: {
     title: 'Ajustes',
     appearance: 'Apariencia',

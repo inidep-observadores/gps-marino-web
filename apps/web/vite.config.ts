@@ -1,9 +1,19 @@
+import { execSync } from 'node:child_process'
 import { fileURLToPath, URL } from 'node:url'
 import { defineConfig } from 'vitest/config'
 import vue from '@vitejs/plugin-vue'
 import tailwindcss from '@tailwindcss/vite'
 import { VitePWA } from 'vite-plugin-pwa'
 import pkg from './package.json' with { type: 'json' }
+
+/** Commit del que sale la compilación: Netlify lo informa en `COMMIT_REF`; en la máquina se le pregunta a git. */
+function commit(): string {
+  try {
+    return (process.env.COMMIT_REF || execSync('git rev-parse HEAD').toString()).trim().slice(0, 7)
+  } catch {
+    return ''
+  }
+}
 
 export default defineConfig({
   resolve: {
@@ -12,7 +22,11 @@ export default defineConfig({
   // sqlite-wasm ubica su `.wasm` relativo a su propio módulo: no debe pasar por el pre-empaquetado de Vite.
   optimizeDeps: { exclude: ['@sqlite.org/sqlite-wasm'] },
   worker: { format: 'es' },
-  define: { __APP_VERSION__: JSON.stringify(pkg.version) },
+  define: {
+    __APP_VERSION__: JSON.stringify(pkg.version),
+    __APP_COMMIT__: JSON.stringify(commit()),
+    __BUILD_TIME__: JSON.stringify(new Date().toISOString()),
+  },
   // MapLibre ocupa ~1 MB (290 KB gzip) en su propio fragmento: se precachea igual, el aviso no aporta.
   build: { chunkSizeWarningLimit: 1200 },
   plugins: [

@@ -89,6 +89,8 @@ Antes de zarpar, con conexión:
 
 La app se **actualiza sola**. Si hay una versión nueva, espera a que no estés grabando una derrota, no haya un formulario abierto ni cambios sin guardar.
 
+Al final de **Ajustes** están la **versión instalada**, su fecha y su identificador; el botón **Novedades** muestra qué cambió en cada una. Si informas un problema, indica esa línea.
+
 ### Una pestaña a la vez
 
 Usa la app en **una sola pestaña o ventana**. Si la abres dos veces, la segunda trabaja con una base temporal y **lo que hagas en ella se pierde**; **Ajustes → Almacenamiento** lo avisa.
