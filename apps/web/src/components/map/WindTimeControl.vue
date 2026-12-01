@@ -2,7 +2,8 @@
 import { computed, ref } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { ChevronDown, ChevronUp, Pause, Play, RotateCw, SkipBack, SkipForward, Wind, WifiOff } from '@lucide/vue'
-import { MS_TO_KN, WIND_BAND_LIMITS_KN, beaufortForce, cardinal16 } from '@gpsm/shared'
+import { MS_TO_KN, WIND_BAND_LIMITS_KN, WIND_HEAT_STOPS_KN, beaufortForce, cardinal16 } from '@gpsm/shared'
+import { formatNumber } from '@/i18n/numbers'
 import { localDayKey } from '@/logic/windTime'
 import { useWindStore } from '@/stores/wind'
 
@@ -34,6 +35,14 @@ const head = computed(() => {
     name: t(`wind.beaufort.${force}`),
   }
 })
+/** Con las isobaras: presión en el centro del mapa y cada cuántos hPa hay una línea. */
+const pressureText = computed(() => (wind.pressureAtCenter == null ? '' : `${Math.round(wind.pressureAtCenter)} ${t('units.hpa')}`))
+const isobarText = computed(() => {
+  const set = wind.isobarSet
+  if (!set) return t('wind.noPressure')
+  const step = formatNumber(set.interval, set.interval < 1 ? 1 : 0)
+  return t(set.lines.length ? 'wind.isobarStep' : 'wind.isobarNone', { step: `${step} ${t('units.hpa')}` })
+})
 const time = computed(() => new Intl.DateTimeFormat(locale.value, { hour: '2-digit', minute: '2-digit', hour12: false }).format(wind.hourMs))
 const dayLabel = (key: string) => {
   const [y, m, d] = key.split('-').map(Number)
@@ -54,6 +63,11 @@ const LEGEND = [
   { band: 'gale', cls: 'bg-stop', text: `> ${WIND_BAND_LIMITS_KN.strong}` },
 ] as const
 
+/** Escala del mapa de calor: cada color en su lugar según los nudos. */
+const heatMax = WIND_HEAT_STOPS_KN[WIND_HEAT_STOPS_KN.length - 1]!
+const heatGradient = `linear-gradient(to right, ${WIND_HEAT_STOPS_KN.map((kn, i) => `var(--ds-heat-${i}) ${(kn / heatMax) * 100}%`).join(', ')})`
+const HEAT_LABELS = [0, 10, 21, 33, 48]
+
 const onSlide = (e: Event) => wind.setIndex(Number((e.target as HTMLInputElement).value))
 </script>
 
@@ -62,12 +76,13 @@ const onSlide = (e: Event) => wind.setIndex(Number((e.target as HTMLInputElement
     <!-- Cabecera: hora elegida y plegar -->
     <div class="flex items-center gap-2.5">
       <Wind class="size-5 shrink-0 text-accent" aria-hidden="true" />
-      <button type="button" class="flex min-w-0 flex-1 flex-col gap-0.5 text-left" :aria-expanded="open" :aria-label="`${label}${head ? ', ' + head.kn + ' ' + t('units.kn') + ' ' + head.dir + ', ' + t('wind.beaufortN', { n: head.force }) + ' ' + head.name : ''}`" @click="open = !open">
+      <button type="button" class="flex min-w-0 flex-1 flex-col gap-0.5 text-left" :aria-expanded="open" :aria-label="`${label}${head ? ', ' + head.kn + ' ' + t('units.kn') + ' ' + head.dir + ', ' + t('wind.beaufortN', { n: head.force }) + ' ' + head.name : ''}${pressureText ? ', ' + pressureText : ''}`" @click="open = !open">
         <!-- Fecha y hora (una línea, fuente chica para que entre todo en el teléfono) -->
         <span class="numeric truncate text-[0.8rem] leading-tight font-medium capitalize">{{ shortDate }} · {{ time }}</span>
         <!-- Viento en el centro del mapa: velocidad, rumbo y fuerza Beaufort -->
         <span v-if="head" class="numeric flex flex-wrap gap-x-2 text-[0.72rem] leading-tight text-ink-muted">
           <span>{{ head.kn }} {{ t('units.kn') }} · {{ head.dir }} {{ head.deg }}°</span>
+          <span v-if="pressureText" class="text-ink">{{ pressureText }}</span>
           <span><span class="text-ink">{{ t('wind.beaufortN', { n: head.force }) }}</span> · {{ head.name }}</span>
         </span>
         <span v-else class="text-[0.72rem] leading-tight text-ink-subtle">{{ wind.loading ? t('wind.loading') : t('wind.noData') }}</span>
@@ -123,9 +138,27 @@ const onSlide = (e: Event) => wind.setIndex(Number((e.target as HTMLInputElement
           />
         </div>
 
+        <p v-if="wind.isobars" class="text-[0.68rem] text-ink-muted" role="status">{{ isobarText }}</p>
+
         <!-- Leyenda y viento en el centro del mapa -->
         <div class="flex flex-wrap items-center justify-between gap-x-4 gap-y-1.5">
-          <ul class="flex items-center gap-3 text-[0.68rem] text-ink-muted" :aria-label="t('wind.legend')">
+          <div v-if="wind.heat" class="flex w-full items-start gap-2 text-[0.68rem] text-ink-muted" role="group" :aria-label="t('wind.legend')">
+            <div class="min-w-0 flex-1">
+              <div class="h-2 rounded-full" :style="{ background: heatGradient }" aria-hidden="true"></div>
+              <div class="numeric relative h-4">
+                <span
+                  v-for="kn in HEAT_LABELS"
+                  :key="kn"
+                  class="absolute top-0.5"
+                  :class="{ '-translate-x-full': kn === heatMax, '-translate-x-1/2': kn > 0 && kn < heatMax }"
+                  :style="{ left: `${(kn / heatMax) * 100}%` }"
+                  >{{ kn }}</span
+                >
+              </div>
+            </div>
+            <span class="text-ink-subtle">{{ t('units.kn') }}</span>
+          </div>
+          <ul v-else class="flex items-center gap-3 text-[0.68rem] text-ink-muted" :aria-label="t('wind.legend')">
             <li v-for="l in LEGEND" :key="l.band" class="flex items-center gap-1.5">
               <span class="h-1.5 w-3.5 rounded-full" :class="l.cls" aria-hidden="true"></span><span class="numeric">{{ l.text }}</span>
             </li>

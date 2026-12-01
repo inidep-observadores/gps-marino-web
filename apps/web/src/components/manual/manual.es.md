@@ -271,7 +271,7 @@ El botón **Capas** abre:
 | Sección | Qué se puede hacer |
 | :--- | :--- |
 | **Capas base** | Mostrar u ocultar la costa, las áreas generales, las vedas y las áreas de vieira, centolla y langostino, y sus etiquetas. Vienen con la app y se ven siempre |
-| **Meteorología** | Encender el [viento](#9-viento-y-pronóstico) y elegir partículas o flechas |
+| **Meteorología** | Encender el [viento](#9-viento-y-pronóstico) y elegir partículas o flechas; mostrar la intensidad en colores y las isobaras |
 | **Cuadrícula** | Líneas de latitud y longitud: adaptativa, de 1° o de ½° |
 | **Derrotas** | Un acceso a la pestaña Derrotas |
 | **Capas importadas** | Tus propios archivos |
@@ -332,6 +332,26 @@ Enciende **Viento (pronóstico)** en **Capas**. Se dibuja de dos maneras:
 Abajo está el selector de hora: los **días**, el deslizador, **reproducir** y **Ahora**. En la cabecera se lee el viento **en el centro del mapa**, con su fuerza Beaufort. Cambiar de hora no usa la conexión.
 
 Sin conexión se muestra el último pronóstico bajado, con su hora: puede estar desactualizado.
+
+### Intensidad del viento en colores
+
+Con el viento encendido, activa **Intensidad del viento en colores** en **Capas** (viene apagada). Colorea cada zona según la intensidad, para ver de un vistazo dónde sopla más. Los colores indican **viento, no temperatura**.
+
+<img src="img/mapa-calor.jpg" alt="El mapa coloreado según la intensidad del viento, con las partículas encima" width="300">
+
+- La escala de colores, en nudos, está en el selector desplegado: del azul (calma) al verde, amarillo, naranja, rojo y violeta (temporal).
+- Las partículas o las flechas se dibujan encima en un solo color, para marcar la dirección.
+- En el tema nocturno la escala es solo en tonos rojos: cuanto más claro, más viento.
+
+### Isobaras
+
+Con el viento encendido, activa **Isobaras** en **Capas** (vienen apagadas). Son las líneas de igual **presión a nivel del mar**, en hPa, para la hora elegida.
+
+<img src="img/isobaras.jpg" alt="El mapa con el viento y las isobaras, cada una con su presión en hPa" width="300">
+
+- En la cabecera del selector se suma la presión **en el centro del mapa**.
+- La separación entre líneas se ajusta sola (0,5, 1, 2 o 4 hPa) según cuánto varía la presión en la zona; al desplegar el selector se indica cuál es.
+- Líneas **juntas** significan viento más fuerte; si no aparece ninguna, aleja el mapa.
 
 ### Pronóstico de un punto
 

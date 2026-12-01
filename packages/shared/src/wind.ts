@@ -72,6 +72,8 @@ export interface WindGrid {
   hours: number
   speed: Float32Array[]
   direction: Float32Array[]
+  /** Presión a nivel del mar (hPa); `NaN` si no vino (respuestas guardadas antes de pedirla). */
+  pressure: Float32Array[]
   /** Cuándo se obtuvo el pronóstico (ms); puede ser anterior si salió del caché sin conexión. */
   fetchedAt: number
 }
@@ -97,6 +99,20 @@ export function fieldAt(grid: WindGrid, utcMs: number): WindField | null {
     v[p] = w.v
   }
   return { spec: grid.spec, u, v }
+}
+
+/** Presión (hPa) de cada punto de la grilla a una hora. `null` si esa hora no está o falta algún dato. */
+export function pressureAt(grid: WindGrid, utcMs: number): Float32Array | null {
+  const index = Math.round((utcMs - grid.startUtcMs) / HOUR_MS)
+  const n = grid.spec.cols * grid.spec.rows
+  if (index < 0 || index >= grid.hours || grid.pressure.length !== n) return null
+  const values = Float32Array.from(grid.pressure, (p) => p[index] ?? NaN)
+  return values.every(Number.isFinite) ? values : null
+}
+
+/** Presión en un punto cualquiera por interpolación bilineal. `null` fuera de la grilla. */
+export function samplePressure(spec: GridSpec, values: Float32Array, lon: number, lat: number): number | null {
+  return sampleField({ spec, u: values, v: values }, lon, lat)?.u ?? null
 }
 
 /** Viento en un punto cualquiera por interpolación bilineal. `null` fuera de la grilla. */
@@ -160,7 +176,7 @@ export function buildWindGridUrl(spec: GridSpec, days: number, baseUrl = OPEN_ME
   const params = new URLSearchParams({
     latitude: points.map((p) => p.lat.toFixed(3)).join(','),
     longitude: points.map((p) => p.lon.toFixed(3)).join(','),
-    hourly: 'wind_speed_10m,wind_direction_10m',
+    hourly: 'wind_speed_10m,wind_direction_10m,pressure_msl',
     wind_speed_unit: 'ms',
     timezone: 'GMT',
     forecast_days: String(Math.min(16, days + 1)),
@@ -169,7 +185,7 @@ export function buildWindGridUrl(spec: GridSpec, days: number, baseUrl = OPEN_ME
 }
 
 interface WindResponse {
-  hourly: { time: string[]; wind_speed_10m: Array<number | null>; wind_direction_10m: Array<number | null> }
+  hourly: { time: string[]; wind_speed_10m: Array<number | null>; wind_direction_10m: Array<number | null>; pressure_msl?: Array<number | null> }
 }
 
 /** Respuesta de Open-Meteo (un objeto por punto, o uno solo) → grilla. Lanza si faltan puntos. */
@@ -184,6 +200,8 @@ export function parseWindGrid(raw: WindResponse | WindResponse[], spec: GridSpec
     hours,
     speed: list.map((r) => clean(r.hourly.wind_speed_10m).subarray(0, hours)),
     direction: list.map((r) => clean(r.hourly.wind_direction_10m).subarray(0, hours)),
+    // Sin dato no hay un valor neutro (como la calma en el viento): queda `NaN`
+    pressure: list.map((r) => Float32Array.from({ length: hours }, (_, h) => r.hourly.pressure_msl?.[h] ?? NaN)),
     fetchedAt,
   }
 }

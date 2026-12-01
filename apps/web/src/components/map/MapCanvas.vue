@@ -17,6 +17,7 @@ import {
   Map as MapLibre,
   setWorkerUrl,
   type GeoJSONSource,
+  type ImageSource,
   type StyleSpecification,
 } from 'maplibre-gl'
 import 'maplibre-gl/dist/maplibre-gl.css'
@@ -45,9 +46,10 @@ import { useWaypointsStore } from '@/stores/waypoints'
 import { useWindStore } from '@/stores/wind'
 import { syncVectorLayers, tappableLayerIds } from './mapLayers'
 import { markImage, vesselImage, vesselStillImage } from './mapImages'
-import { GLYPHS, LABEL_FONT, LABEL_FONT_BOLD, SEAMARKS_ATTR, SEAMARKS_TILES, palette, rasterBaseStyle, trackColorExpr, type Palette } from './mapStyles'
+import { GLYPHS, LABEL_FONT, LABEL_FONT_BOLD, SEAMARKS_ATTR, SEAMARKS_TILES, palette, rasterBaseStyle, tokenColor, trackColorExpr, type Palette } from './mapStyles'
 import { NauticalScaleControl } from './nauticalScale'
 import { WindBarbs } from './windBarbs'
+import { windHeatImage } from './windHeatImage'
 import { WindParticles } from './windParticles'
 import { OFM_PROTOCOL, loadStandardStyle, ofmTileHandler, trimTileCache } from './offlineTiles'
 
@@ -95,6 +97,7 @@ const ringLabelExpression = () =>
 watch(locale, () => {
   scaleControl?.setFormat(scaleLabel)
   if (map?.getLayer('rings-labels')) map.setLayoutProperty('rings-labels', 'text-field', ringLabelExpression())
+  if (map?.getLayer('isobars-labels')) map.setLayoutProperty('isobars-labels', 'text-field', isobarLabelExpression())
 })
 
 // ---------- Datos de las capas ----------
@@ -141,6 +144,33 @@ const updateGraticule = () => {
   set('graticule', g.lines)
   set('graticule-labels', g.labels)
 }
+/** Isobaras de la hora elegida (capa de viento). */
+const isobarData = () => {
+  const set = wind.isobarSet
+  if (!set) return EMPTY
+  return {
+    type: 'FeatureCollection' as const,
+    features: set.lines.map((l) => ({ type: 'Feature' as const, properties: { hpa: l.hpa }, geometry: { type: 'LineString' as const, coordinates: l.coords } })),
+  }
+}
+/** Mapa de calor del viento: debajo de la cuadrícula y de las capas, sobre el mapa base. */
+function syncHeat(m: MapLibre) {
+  const field = wind.heat ? wind.field : null
+  if (!field) {
+    if (m.getLayer('wind-heat')) m.removeLayer('wind-heat')
+    if (m.getSource('wind-heat')) m.removeSource('wind-heat')
+    return
+  }
+  const image = windHeatImage(field)
+  const current = m.getSource('wind-heat') as ImageSource | undefined
+  if (current) return void current.updateImage(image)
+  m.addSource('wind-heat', { type: 'image', ...image })
+  m.addLayer(
+    { id: 'wind-heat', type: 'raster', source: 'wind-heat', paint: { 'raster-opacity': 0.55, 'raster-fade-duration': 0 } },
+    m.getLayer('graticule') ? 'graticule' : undefined,
+  )
+}
+const isobarLabelExpression = () => ['number-format', ['get', 'hpa'], { 'max-fraction-digits': 1, locale: locale.value }] as never
 const ringsData = () => {
   const c = gps.current
   const r = mapStore.settings.rings
@@ -191,6 +221,7 @@ function addOverlay(m: MapLibre) {
   m.addImage('vessel', vesselImage(colors, ratio), { pixelRatio: ratio })
   m.addImage('vessel-still', vesselStillImage(colors, ratio), { pixelRatio: ratio })
   ensureMarkImages(m)
+  syncHeat(m)
 
   // Cuadrícula: las líneas van debajo de todo (también de las capas vectoriales); las etiquetas, encima de ellas.
   const grid = graticuleData()
@@ -209,6 +240,9 @@ function addOverlay(m: MapLibre) {
   const rings = ringsData()
   m.addSource('rings', { type: 'geojson', data: rings.rings })
   m.addSource('rings-labels', { type: 'geojson', data: rings.labels })
+  // Líneas y etiquetas en fuentes separadas, como las demás (sin conexión pueden faltar las fuentes tipográficas)
+  m.addSource('isobars', { type: 'geojson', data: isobarData() })
+  m.addSource('isobars-labels', { type: 'geojson', data: isobarData() })
   m.addSource('cog', { type: 'geojson', data: cogData() })
   m.addSource('route', { type: 'geojson', data: routeData() })
   m.addSource('route-points', { type: 'geojson', data: routePointsData() })
@@ -245,6 +279,14 @@ function addOverlay(m: MapLibre) {
     source: 'rings-labels',
     layout: { 'text-field': ringLabelExpression(), 'text-font': LABEL_FONT, 'text-size': 11, 'text-allow-overlap': true },
     paint: { 'text-color': colors.accent, ...halo },
+  })
+  m.addLayer({ id: 'isobars', type: 'line', source: 'isobars', layout: { 'line-join': 'round' }, paint: { 'line-color': colors.ink, 'line-width': 1.2, 'line-opacity': 0.65 } })
+  m.addLayer({
+    id: 'isobars-labels',
+    type: 'symbol',
+    source: 'isobars-labels',
+    layout: { 'symbol-placement': 'line', 'symbol-spacing': 220, 'text-field': isobarLabelExpression(), 'text-font': LABEL_FONT_BOLD, 'text-size': 11 },
+    paint: { 'text-color': colors.ink, ...halo },
   })
   // Derrotas guardadas (cada una con su color) y la que se está grabando (rojo, para distinguirla del resto).
   m.addLayer({ id: 'tracks-casing', type: 'line', source: 'tracks', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': colors.canvas, 'line-width': 4, 'line-opacity': 0.3 } })
@@ -556,6 +598,11 @@ function showWind(_reseed = true) {
 
 /** Colores de las partículas por intensidad (tokens del tema, convertidos a rgb para el canvas). */
 function windColors() {
+  // Sobre el mapa de calor la intensidad ya se ve en el fondo: el viento se dibuja de un solo color
+  if (wind.heat) {
+    const flow = tokenColor('--ds-heat-flow')
+    return { calm: flow, fresh: flow, strong: flow, gale: flow }
+  }
   const c = palette()
   return { calm: c.go, fresh: c.caution, strong: c.markOrange, gale: c.stop }
 }
@@ -572,6 +619,26 @@ watch(
   },
 )
 watch(() => wind.windStyle, () => showWind())
+watch(
+  () => [wind.heat, wind.field] as const,
+  () => map && overlayReady && syncHeat(map),
+)
+watch(
+  () => wind.heat,
+  () => {
+    particles?.setColors(windColors())
+    barbs?.setColors(barbColors())
+    showWind()
+  },
+)
+watch(
+  () => wind.isobarSet,
+  () => {
+    const data = isobarData()
+    set('isobars', data)
+    set('isobars-labels', data)
+  },
+)
 watch(
   () => wind.enabled,
   (on) => {

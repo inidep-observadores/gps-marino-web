@@ -41,6 +41,8 @@ const gridModeOptions = computed<SegmentOption<GraticuleMode>[]>(() => [
   { value: 'deg05', label: t('layers.gridDeg05') },
 ])
 const windOn = computed({ get: () => wind.enabled, set: (v: boolean) => void wind.setEnabled(v) })
+const heatOn = computed({ get: () => wind.heat, set: (v: boolean) => void wind.setHeat(v) })
+const isobarsOn = computed({ get: () => wind.isobars, set: (v: boolean) => void wind.setIsobars(v) })
 const windStyle = computed({ get: () => wind.windStyle, set: (v: WindStyle) => void wind.setStyle(v) })
 const windStyleOptions = computed<SegmentOption<WindStyle>[]>(() => [
   { value: 'particles', label: t('layers.windStyleParticles') },
@@ -141,6 +143,8 @@ const featureCount = (l: ImportedLayer) => layers.importedParsed.get(l.id)?.feat
       <template v-if="wind.enabled">
         <SegmentedControl v-model="windStyle" :options="windStyleOptions" :label="t('layers.windStyle')" />
         <p v-if="wind.windStyle === 'barbs'" class="text-caption">{{ t('layers.windBarbsLegend') }}</p>
+        <ToggleRow v-model="heatOn" :label="t('layers.windHeat')" :hint="t('layers.windHeatHint')" />
+        <ToggleRow v-model="isobarsOn" :label="t('layers.isobars')" :hint="t('layers.isobarsHint')" />
       </template>
       <p class="text-caption">{{ t('layers.windOffline') }}</p>
     </section>

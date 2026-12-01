@@ -2,12 +2,15 @@ import { defineStore } from 'pinia'
 import { computed, ref, shallowRef, watch } from 'vue'
 import {
   HOUR_MS,
+  buildIsobars,
   buildWindGridUrl,
   fieldAt,
   gridSpecFor,
   needsNewGrid,
   parseWindGrid,
+  pressureAt,
   sampleField,
+  samplePressure,
   windFromUV,
   type Bounds,
   type GridSpec,
@@ -20,6 +23,8 @@ import { useMapStore } from './map'
 
 const ENABLED_KEY = 'layers.wind'
 const STYLE_KEY = 'layers.windStyle'
+const ISOBARS_KEY = 'layers.isobars'
+const HEAT_KEY = 'layers.windHeat'
 /** Cómo se dibuja el viento: partículas animadas o flechas (barbas) con la escala en nudos. */
 export type WindStyle = 'particles' | 'barbs'
 /** Días de pronóstico que se piden (la grilla trae todas las horas: cambiar de hora no usa la red). */
@@ -42,6 +47,10 @@ export const useWindStore = defineStore('wind', () => {
 
   const enabled = ref(false)
   const windStyle = ref<WindStyle>('particles')
+  /** Líneas de presión sobre el viento (apagadas por defecto). */
+  const isobars = ref(false)
+  /** Mapa de calor de la intensidad (apagado por defecto). */
+  const heat = ref(false)
   const grid = shallowRef<WindGrid | null>(null)
   const loading = ref(false)
   const error = ref<WindError>(null)
@@ -62,6 +71,16 @@ export const useWindStore = defineStore('wind', () => {
     enabled.value = await settings.get(ENABLED_KEY, false)
     const saved = await settings.get<string>(STYLE_KEY, 'particles')
     windStyle.value = saved === 'barbs' ? 'barbs' : 'particles'
+    isobars.value = await settings.get(ISOBARS_KEY, false)
+    heat.value = await settings.get(HEAT_KEY, false)
+  }
+  async function setHeat(v: boolean) {
+    heat.value = v
+    await (await database.ready()).settings.set(HEAT_KEY, v)
+  }
+  async function setIsobars(v: boolean) {
+    isobars.value = v
+    await (await database.ready()).settings.set(ISOBARS_KEY, v)
   }
   async function setStyle(v: WindStyle) {
     windStyle.value = v
@@ -77,6 +96,12 @@ export const useWindStore = defineStore('wind', () => {
   const range = computed<HourRange | null>(() => (grid.value ? selectableRange(grid.value, now.value) : null))
   const days = computed<DayChip[]>(() => (range.value ? daysInRange(range.value) : []))
   const field = computed<WindField | null>(() => (grid.value && enabled.value ? fieldAt(grid.value, hourMs.value) : null))
+  /** Presión de la grilla a la hora mostrada; solo con las isobaras a la vista. */
+  const pressure = computed(() => (grid.value && enabled.value && isobars.value ? pressureAt(grid.value, hourMs.value) : null))
+  const isobarSet = computed(() => (grid.value && pressure.value ? buildIsobars(grid.value.spec, pressure.value) : null))
+  const pressureAtCenter = computed(() =>
+    grid.value && pressure.value ? samplePressure(grid.value.spec, pressure.value, mapStore.center.lon, mapStore.center.lat) : null,
+  )
   const isNow = computed(() => hourMs.value === currentHourMs(now.value))
   const index = computed(() => (range.value ? Math.round((hourMs.value - range.value.min) / HOUR_MS) : 0))
   const count = computed(() => (range.value ? Math.round((range.value.max - range.value.min) / HOUR_MS) + 1 : 0))
@@ -173,6 +198,12 @@ export const useWindStore = defineStore('wind', () => {
     enabled,
     windStyle,
     setStyle,
+    heat,
+    setHeat,
+    isobars,
+    setIsobars,
+    isobarSet,
+    pressureAtCenter,
     grid,
     loading,
     error,
