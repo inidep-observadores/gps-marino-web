@@ -56,7 +56,6 @@ function onClick(e: MouseEvent) {
     @close="open = false"
     @click="onClick"
   >
-    <div class="sheet-grabber" aria-hidden="true"></div>
     <header class="sheet-header">
       <h2 class="sheet-title">{{ title }}</h2>
       <button type="button" class="icon-btn -mr-2" :aria-label="t('common.close')" @click="requestClose">
