@@ -1,6 +1,6 @@
 {
   "name": "@gpsm/web",
-  "version": "0.12.2",
+  "version": "0.12.3",
   "private": true,
   "description": "GPS Marino Web: PWA de navegación y registro de posiciones a bordo, con SQLite local y uso sin conexión",
   "type": "module",

@@ -590,10 +590,12 @@
     @apply -mb-0.5;
   }
   .sheet-body {
-    /* min-h-0: Safari no siempre deja encoger un hijo flex con `max-height` en el padre y el contenido quedaba
-       cortado, sin desplazarse. `--kb-inset` (teclado en pantalla, ver services/keyboardInset.ts) deja llegar a los
-       últimos campos: en iPhone el teclado tapa la parte de abajo de la hoja en vez de achicarla. */
-    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5;
+    /* La hoja solo tiene `max-height`: su alto sale del contenido. `flex-auto` (base = contenido) y no `flex-1`
+       (base 0): con base 0 Safari calcula el cuerpo con alto 0 y la hoja queda reducida al encabezado en iPhone.
+       `min-h-0` deja que el cuerpo se achique hasta el tope y se desplace, en vez de cortar el contenido.
+       `--kb-inset` (teclado en pantalla, ver services/keyboardInset.ts) deja llegar a los últimos campos: en iPhone
+       el teclado tapa la parte de abajo de la hoja en vez de achicarla. */
+    @apply min-h-0 flex-auto overflow-y-auto overscroll-contain px-5 py-5;
     padding-bottom: max(1.25rem, env(safe-area-inset-bottom), var(--kb-inset, 0px));
   }
   .sheet-grabber {
