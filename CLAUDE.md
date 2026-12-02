@@ -21,12 +21,18 @@ Se usa **sobre todo en el teléfono, a bordo de buques de pesca y sin Internet**
 Antes de dar algo por terminado: `pnpm build && pnpm test`.
 
 ## Versiones y novedades
-Cada push a `main` publica la app: **todo cambio que note el usuario sube la versión y suma su entrada**.
+Cada push a `main` publica la app. **Sube la versión y suma su entrada todo cambio que le importe al usuario**: una función nueva, un cambio en cómo se usa algo, o un error que le impedía o dificultaba usar la app.
 1. `apps/web/package.json` → `version` (SemVer; en `0.x`: MINOR = función nueva o cambio apreciable, PATCH = corrección. El paso a `1.0.0` lo decide el usuario).
 2. `CHANGELOG.md` (raíz) → entrada nueva arriba, `## [x.y.z] - AAAA-MM-DD` con `### Agregado / Cambiado / Corregido`, en lenguaje de usuario (sin nombres de archivos ni de librerías). Se muestra en la app (Ajustes → Novedades).
 3. `pnpm manual:pdf` (la portada lleva la versión).
 
-No llevan entrada los cambios solo internos (pruebas, documentación, refactorizaciones). `tests/changelog.test.ts` falla si la entrada de arriba no coincide con `package.json`. El commit y la fecha de compilación se inyectan solos (`vite.config.ts`).
+**No llevan versión ni entrada** (se publican igual, sin aviso):
+- los cambios solo internos (pruebas, documentación, refactorizaciones);
+- los retoques menores: un detalle visual (quitar un adorno, un color, un margen), cambiar la redacción de un texto, ordenar algo de lugar sin cambiar cómo se usa.
+
+Ante la duda: si el usuario no lo extrañaría ni lo notaría al leer Novedades, no va. Varias pequeñeces juntas pueden ir en una sola línea de la entrada de la próxima versión con cambios de verdad, si en conjunto se notan. No subir la versión solo para eso.
+
+`tests/changelog.test.ts` falla si la entrada de arriba no coincide con `package.json`. El commit y la fecha de compilación se inyectan solos (`vite.config.ts`).
 
 ## Estructura
 ```

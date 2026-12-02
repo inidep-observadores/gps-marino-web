@@ -1,6 +1,6 @@
 {
-  "pdf": "9bc6d5134c73b2cd7d96065cfee412c11fdcc442165dd57cfde39191c1a11746",
-  "version": "0.12.4",
+  "pdf": "83ab5f128428162ff9dab9fd86a5e55bbea881a4081fb90258235c3b7c8222e3",
+  "version": "0.12.3",
   "files": {
     "src/components/manual/manual.es.md": "c61801a61b6d8fe621427f39dfde0d06119c6c81fc6e9d4973e80f96a4d290fb",
     "public/icon.svg": "8f0b3b46906a70d85b68041f407d0745b7a4ebe5d3fe2a41b64cf5b5a68152b8",

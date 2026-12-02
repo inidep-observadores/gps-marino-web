@@ -4,12 +4,6 @@ Cambios de **Kit a Bordo** (antes *GPS Marino*), del más nuevo al más antiguo.
 
 Los números siguen el [versionado semántico](https://semver.org/lang/es/): `mayor.menor.parche`. Mientras la app esté en `0.x`, el número del medio sube con cada función nueva o cambio apreciable y el último con las correcciones. Las versiones anteriores a la 0.11.0 se numeraron después, a partir de la historia del proyecto.
 
-## [0.12.4] - 2026-12-02
-
-### Cambiado
-
-- Los paneles ya no muestran la rayita de arriba, que hacía pensar que se podían arrastrar. Se cierran con la ✕, tocando afuera o con Escape.
-
 ## [0.12.3] - 2026-12-02
 
 ### Corregido
