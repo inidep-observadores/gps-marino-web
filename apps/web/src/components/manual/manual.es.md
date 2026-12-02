@@ -70,7 +70,11 @@ Cuando el navegador lo permite, la app sugiere instalarse. También está en **A
 - Ocupa toda la pantalla.
 - El navegador conserva mejor los datos (es menos probable que los borre para liberar espacio).
 
-En iPhone y iPad la instalación se hace con **Compartir → Agregar a inicio**.
+En iPhone y iPad la instalación se hace desde **Safari**: **Compartir** (en la barra de abajo o en el menú **···**) → **Agregar a inicio** (más abajo en la lista; en algunos teléfonos, *Añadir a pantalla de inicio*) → **Agregar**. Si aparece *Abrir como app web*, déjalo activado.
+
+- Si abriste el enlace desde WhatsApp, Instagram, Facebook u otra app, primero ábrelo en Safari (menú **···** → *Abrir en Safari*): desde el navegador de otra app no se puede instalar.
+- En iPhone la app instalada guarda sus datos **aparte** de Safari. Si ya registraste datos en Safari, haz una copia en **Ajustes** antes de instalar y restáurala en la app instalada.
+- Sin instalar, Safari puede borrar los datos de un sitio que no se abre durante una semana: en iPhone, instalarla es la forma segura de conservarlos.
 
 ### Permiso de ubicación
 

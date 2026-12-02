@@ -515,10 +515,18 @@ const en: Messages<typeof es> = {
     dontShowAgain: "Don't show again",
     iosStep1Before: 'Tap',
     iosShare: 'Share',
-    iosStep1After: 'in the browser bar',
-    iosStep2: 'Choose',
+    iosStep1After: 'in the Safari bar (if you don’t see it, it’s in the ··· menu)',
+    iosStep1AfterOther: 'next to the address bar or in the browser menu',
+    iosStep2: 'Scroll down and choose',
     iosAdd: 'Add to Home Screen',
-    iosStep3: 'Confirm with “Add”',
+    iosAddHint: '(it may be further down the list)',
+    iosStep3: 'If “Open as Web App” appears, leave it on; confirm with “Add”',
+    iosOtherHint: 'If “Add to Home Screen” doesn’t appear, open this page in Safari and repeat the steps.',
+    iosInAppTitle: 'Open it in Safari',
+    iosInApp:
+      'You are viewing the page inside another app, and it can’t be installed from here. Tap the menu (··· or the share icon) and choose “Open in Safari” or “Open in browser”: the steps will be there.',
+    iosDataNote:
+      'On iPhone, the installed app keeps its data separate from Safari. If you already saved data in Safari, make a backup in Settings first and restore it in the installed app.',
   },
   compass: {
     title: 'Compass',

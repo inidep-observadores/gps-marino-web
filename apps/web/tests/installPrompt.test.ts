@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   detectIos,
+  detectIosBrowser,
   INSTALL_MUTED_KEY,
   INSTALL_SNOOZE_MS,
   INSTALL_SNOOZED_KEY,
@@ -67,5 +68,29 @@ describe('sugerencia de instalación', () => {
     expect(detectIos('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 5)).toBe(true)
     expect(detectIos('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7)', 0)).toBe(false)
     expect(detectIos('Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/120', 5)).toBe(false)
+  })
+})
+
+describe('detectIosBrowser', () => {
+  const base = 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_1 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko)'
+
+  it('reconoce Safari', () => {
+    expect(detectIosBrowser(`${base} Version/18.1 Mobile/15E148 Safari/604.1`)).toBe('safari')
+    // iPad con iPadOS se presenta como Mac.
+    expect(detectIosBrowser('Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.1 Safari/605.1.15')).toBe('safari')
+  })
+
+  it('reconoce otros navegadores', () => {
+    expect(detectIosBrowser(`${base} CriOS/131.0.6778.73 Mobile/15E148 Safari/604.1`)).toBe('other')
+    expect(detectIosBrowser(`${base} FxiOS/132.0 Mobile/15E148 Safari/605.1.15`)).toBe('other')
+    expect(detectIosBrowser(`${base} EdgiOS/131.0 Version/18.0 Mobile/15E148 Safari/604.1`)).toBe('other')
+  })
+
+  it('reconoce navegadores dentro de otras apps', () => {
+    expect(detectIosBrowser(`${base} Mobile/15E148 Instagram 357.0.0.25.101`)).toBe('inApp')
+    expect(detectIosBrowser(`${base} Mobile/15E148 [FBAN/FBIOS;FBAV/490.0.0.38.109]`)).toBe('inApp')
+    expect(detectIosBrowser(`${base} Version/18.1 Mobile/15E148 Safari/604.1 GSA/343.0.695551749`)).toBe('inApp')
+    // WebView sin identificarse (sin "Safari/").
+    expect(detectIosBrowser(`${base} Mobile/15E148`)).toBe('inApp')
   })
 })

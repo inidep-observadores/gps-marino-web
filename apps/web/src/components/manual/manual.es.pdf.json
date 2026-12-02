@@ -1,8 +1,8 @@
 {
-  "pdf": "625228a052bb98f5396181317ff58c61419ece35e67126440cb03ef8eeb5bb45",
-  "version": "0.12.0",
+  "pdf": "a8c6e6da55e966a661337fc330afb5a7e93d1ac7c10f11b53d1effa471c3b0c1",
+  "version": "0.12.1",
   "files": {
-    "src/components/manual/manual.es.md": "f75c98936504be3b3d68472dcc0e06253306b723878336d113bb4e3d10e7ab77",
+    "src/components/manual/manual.es.md": "c61801a61b6d8fe621427f39dfde0d06119c6c81fc6e9d4973e80f96a4d290fb",
     "public/icon.svg": "8f0b3b46906a70d85b68041f407d0745b7a4ebe5d3fe2a41b64cf5b5a68152b8",
     "scripts/manual-pdf/styles.css": "bfe1899d0296e000120d203089401048dfb7c59555069f0457f26b7d1a83b7cf",
     "scripts/manual-pdf/generate.mjs": "e3d31b1965dbfa6ccfb4c0d9b1a62fd9cdf13aa250d39930e60c4d8a29636ca1",

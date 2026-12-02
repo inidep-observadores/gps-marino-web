@@ -516,10 +516,18 @@ export default {
     dontShowAgain: 'No volver a mostrar',
     iosStep1Before: 'Toca',
     iosShare: 'Compartir',
-    iosStep1After: 'en la barra del navegador',
-    iosStep2: 'Elige',
+    iosStep1After: 'en la barra de Safari (si no lo ves, está en el menú ···)',
+    iosStep1AfterOther: 'junto a la barra de direcciones o en el menú del navegador',
+    iosStep2: 'Desliza hacia abajo y elige',
     iosAdd: 'Agregar a inicio',
-    iosStep3: 'Confirma con «Agregar»',
+    iosAddHint: '(o «Añadir a pantalla de inicio»)',
+    iosStep3: 'Si aparece «Abrir como app web», déjalo activado; confirma con «Agregar»',
+    iosOtherHint: 'Si no aparece «Agregar a inicio», abre esta página en Safari y repite los pasos.',
+    iosInAppTitle: 'Ábrela en Safari',
+    iosInApp:
+      'Estás viendo la página dentro de otra aplicación y desde aquí no se puede instalar. Toca el menú (··· o el ícono de compartir) y elige «Abrir en Safari» o «Abrir en el navegador»: allí verás los pasos.',
+    iosDataNote:
+      'En iPhone, la app instalada guarda sus datos aparte de Safari. Si ya registraste datos en Safari, haz antes una copia en Ajustes y restáurala en la app instalada.',
   },
   compass: {
     title: 'Brújula',

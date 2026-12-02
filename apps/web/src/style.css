@@ -338,6 +338,12 @@
     @apply min-h-dvh bg-canvas font-sans text-ink antialiased;
   }
 
+  /* Con una hoja o un diálogo abierto, la página de atrás no se desplaza. Sin esto, en iPhone el gesto que llega al
+     borde de la lista (o cae en el encabezado de la hoja) arrastra la página de fondo en vez del contenido. */
+  html:has(dialog[open]) {
+    overflow: hidden;
+  }
+
   body[data-status] {
     --glow: var(--status);
   }
@@ -563,6 +569,7 @@
   }
   .sheet[open] {
     @apply flex animate-sheet flex-col;
+    overscroll-behavior: contain;
   }
   .sheet::backdrop {
     @apply animate-fade bg-[oklch(0.12_0.02_258/0.55)] backdrop-blur-sm;
@@ -583,8 +590,11 @@
     @apply -mb-0.5;
   }
   .sheet-body {
-    @apply flex-1 overflow-y-auto overscroll-contain px-5 py-5;
-    padding-bottom: max(1.25rem, env(safe-area-inset-bottom));
+    /* min-h-0: Safari no siempre deja encoger un hijo flex con `max-height` en el padre y el contenido quedaba
+       cortado, sin desplazarse. `--kb-inset` (teclado en pantalla, ver services/keyboardInset.ts) deja llegar a los
+       últimos campos: en iPhone el teclado tapa la parte de abajo de la hoja en vez de achicarla. */
+    @apply min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 py-5;
+    padding-bottom: max(1.25rem, env(safe-area-inset-bottom), var(--kb-inset, 0px));
   }
   .sheet-grabber {
     @apply mx-auto mt-2.5 h-1 w-10 rounded-full bg-line-strong sm:hidden;
@@ -592,7 +602,7 @@
 
   /* Diálogo de confirmación: siempre centrado y compacto */
   .dialog-center {
-    @apply m-auto w-[min(92vw,24rem)] max-w-none overflow-hidden rounded-[1.75rem] border border-line bg-surface p-0
+    @apply m-auto max-h-[90dvh] w-[min(92vw,24rem)] max-w-none overflow-y-auto overscroll-contain rounded-[1.75rem] border border-line bg-surface p-0
       text-ink shadow-2xl;
   }
   .dialog-center[open] {

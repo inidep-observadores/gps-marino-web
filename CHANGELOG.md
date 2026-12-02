@@ -4,6 +4,16 @@ Cambios de **Kit a Bordo** (antes *GPS Marino*), del más nuevo al más antiguo.
 
 Los números siguen el [versionado semántico](https://semver.org/lang/es/): `mayor.menor.parche`. Mientras la app esté en `0.x`, el número del medio sube con cada función nueva o cambio apreciable y el último con las correcciones. Las versiones anteriores a la 0.11.0 se numeraron después, a partir de la historia del proyecto.
 
+## [0.12.1] - 2026-12-02
+
+### Corregido
+
+- **iPhone y iPad:** los diálogos se desplazan bien: la página de fondo ya no se mueve al deslizar y el contenido largo no queda cortado.
+- **iPhone y iPad:** con el teclado abierto se puede llegar a los últimos campos y botones de un formulario.
+- **Instalar en iPhone:** pasos más claros (Compartir puede estar en el menú ···, "Agregar a inicio" está más abajo en la lista) y aviso cuando el enlace se abrió dentro de otra app (WhatsApp, Instagram, Facebook...), desde donde no se puede instalar.
+- Aviso de que en iPhone la app instalada guarda sus datos aparte de Safari, para pasarlos con una copia.
+- La app pide al navegador que no borre sus datos para liberar espacio.
+
 ## [0.12.0] - 2026-11-30
 
 ### Agregado

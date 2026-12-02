@@ -1,6 +1,8 @@
 import { computed, ref, shallowRef } from 'vue'
 import {
   detectIos,
+  detectIosBrowser,
+  type IosBrowser,
   INSTALL_SUGGEST_DELAY_MS,
   isInstallSuppressed,
   setInstallMuted,
@@ -27,6 +29,7 @@ const deferred = shallowRef<BeforeInstallPromptEvent | null>(null)
 const installed = ref(false)
 const isOpen = ref(false)
 const isIos = ref(false)
+const iosBrowser = ref<IosBrowser>('safari')
 const muted = ref(false)
 
 let started = false
@@ -55,6 +58,7 @@ export function startPwaInstall() {
 
   installed.value = detectInstalled()
   isIos.value = detectIos(navigator.userAgent, navigator.maxTouchPoints)
+  if (isIos.value) iosBrowser.value = detectIosBrowser(navigator.userAgent)
   try {
     muted.value = localStorage.getItem('gpsm.install.muted') === '1'
   } catch {
@@ -118,5 +122,5 @@ export function usePwaInstall() {
     else show()
   }
 
-  return { available, isOpen, isIos, muted, setMuted, install, dismiss, show, requestInstall }
+  return { available, isOpen, isIos, iosBrowser, muted, setMuted, install, dismiss, show, requestInstall }
 }

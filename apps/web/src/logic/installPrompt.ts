@@ -63,3 +63,24 @@ export function detectIos(userAgent: string, maxTouchPoints: number): boolean {
   // iPadOS 13+ se presenta como Mac; se distingue por la pantalla táctil.
   return userAgent.includes('Macintosh') && maxTouchPoints > 1
 }
+
+/**
+ * Navegador en iPhone/iPad, para dar los pasos que sirven en cada caso:
+ * - `safari`: Compartir → Agregar a inicio.
+ * - `other` (Chrome, Firefox, Edge...): desde iOS 16.4 también tienen "Agregar a inicio" en su menú Compartir;
+ *   en versiones anteriores solo Safari puede, así que se sugiere abrirla en Safari si no aparece.
+ * - `inApp`: navegador dentro de otra app (Instagram, Facebook, WhatsApp, Gmail...). No puede instalar ni guarda
+ *   bien los datos: hay que abrir el enlace en Safari.
+ */
+export type IosBrowser = 'safari' | 'other' | 'inApp'
+
+const IN_APP = /FBAN|FBAV|FB_IAB|Instagram|WhatsApp|Line\/|Twitter|LinkedInApp|Snapchat|TikTok|musical_ly|BytedanceWebview|GSA\/|Telegram|Messenger|Pinterest|MicroMessenger|GmailApp/i
+const OTHER_BROWSERS = /CriOS|FxiOS|EdgiOS|OPiOS|OPT\/|YaBrowser|DuckDuckGo|Brave|Focus/i
+
+export function detectIosBrowser(userAgent: string): IosBrowser {
+  if (IN_APP.test(userAgent)) return 'inApp'
+  if (OTHER_BROWSERS.test(userAgent)) return 'other'
+  // Safari siempre declara "Safari/"; los WebView de otras apps (que no se identifican) no lo traen.
+  if (!/Safari\//.test(userAgent)) return 'inApp'
+  return 'safari'
+}

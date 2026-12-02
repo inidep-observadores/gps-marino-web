@@ -3,6 +3,7 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import { startPwaInstall } from './composables/usePwaInstall'
 import { i18n } from './i18n'
+import { startKeyboardInset } from './services/keyboardInset'
 import { useAppUpdateStore } from './stores/appUpdate'
 import { useDatabaseStore } from './stores/database'
 import { useGpsStore } from './stores/gps'
@@ -19,6 +20,8 @@ import './style.css'
 
 // `beforeinstallprompt` puede dispararse apenas carga la página: se escucha antes de montar nada.
 startPwaInstall()
+// Teclado en pantalla: las hojas dejan subir los últimos campos por encima (iPhone no achica la página).
+startKeyboardInset()
 
 const app = createApp(App)
 app.use(createPinia()).use(i18n)
@@ -48,6 +51,16 @@ void database
   .open()
   .then(() => Promise.all([navigation.load(), waypoints.load(), mapStore.load(), layers.load(), wind.load(), tracks.load()]))
   .catch((e) => console.error('[db]', e))
+
+// Los datos solo viven en el teléfono: se pide almacenamiento persistente para que el navegador no los borre al
+// necesitar espacio (Safari en iPhone borra los datos de los sitios que no se usan en 7 días si no está instalada).
+void (async () => {
+  try {
+    if (navigator.storage?.persist && !(await navigator.storage.persisted())) await navigator.storage.persist()
+  } catch {
+    /* sin soporte: nada que hacer */
+  }
+})()
 
 // Como la app Flutter, el GPS arranca solo al abrir... si el permiso ya estaba concedido (no se pide sin un gesto).
 void gps.autoStart()
