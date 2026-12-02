@@ -8,7 +8,7 @@ Los números siguen el [versionado semántico](https://semver.org/lang/es/): `ma
 
 ### Cambiado
 
-- Novedades muestra solo los cambios, sin la nota técnica sobre la numeración de versiones.
+- Ajustes menores en la presentación de la ficha de Novedades.
 
 ## [0.12.1] - 2026-12-02
 
