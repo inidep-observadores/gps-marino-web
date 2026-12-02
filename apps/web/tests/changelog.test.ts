@@ -1,6 +1,7 @@
 import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import pkg from '../package.json'
+import { changelogForApp } from '../src/logic/changelogText'
 
 const text = readFileSync(new URL('../../../CHANGELOG.md', import.meta.url), 'utf8').replace(/\r\n/g, '\n')
 const headings = text.split('\n').filter((l) => l.startsWith('## '))
@@ -20,5 +21,20 @@ describe('versión e historial de cambios', () => {
     const dates = entries.map((e) => e![4]!)
     rank.slice(1).forEach((r, i) => expect(r).toBeLessThan(rank[i]!))
     dates.slice(1).forEach((d, i) => expect(d <= dates[i]!).toBe(true))
+  })
+})
+
+describe('Novedades en la app', () => {
+  const shown = changelogForApp(text)
+
+  it('no muestra el título ni la nota sobre el versionado', () => {
+    expect(shown).not.toMatch(/^# /m)
+    expect(shown).not.toMatch(/semver|versionado/i)
+    expect(shown).toContain('Cambios de **Kit a Bordo**')
+  })
+
+  it('muestra las versiones con la fecha en formato local', () => {
+    expect(shown).toMatch(new RegExp(`^## ${pkg.version.replace(/\./g, '\\.')} · \\d{2}/\\d{2}/\\d{4}$`, 'm'))
+    expect(shown).not.toMatch(/^## \[/m)
   })
 })

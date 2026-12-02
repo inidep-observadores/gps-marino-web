@@ -1,15 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { changelogForApp } from '@/logic/changelogText'
 import { manualHtml } from '@/logic/manualHtml'
 // El mismo archivo que se mantiene en la raíz del repositorio
 import source from '../../../../../CHANGELOG.md?raw'
 
 /** Historial de versiones (como el manual, solo en español). */
 const { t, locale } = useI18n()
-// El título ya lo pone la hoja; «## [0.11.0] - 2026-11-30» se muestra como «0.11.0 · 30/11/2026»
-const text = source.replace(/^# .*$/m, '').replace(/^## \[(.+?)\] - (\d{4})-(\d{2})-(\d{2})/gm, '## $1 · $4/$3/$2')
-const html = computed(() => manualHtml(text))
+// Sin título ni la nota sobre el versionado; «## [0.11.0] - 2026-11-30» se muestra como «0.11.0 · 30/11/2026»
+const html = computed(() => manualHtml(changelogForApp(source)))
 </script>
 
 <template>
