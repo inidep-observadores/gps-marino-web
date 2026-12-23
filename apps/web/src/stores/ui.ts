@@ -5,7 +5,7 @@ import type { ParsedBackup, PositionSample, WaypointInput } from '@gpsm/shared'
 import type { ReadBackup } from '@/services/fullBackup'
 
 export type SheetId = 'settings' | 'waypoint' | 'destination' | 'export' | 'restore' | 'mapSettings' | 'layers' | 'pointForecast' | 'manual' | 'changelog' | 'fullRestore'
-export type ViewId = 'gps' | 'waypoints' | 'map' | 'tracks' | 'tools' | 'compass' | 'converter' | 'beaufort' | 'cubicador'
+export type ViewId = 'gps' | 'waypoints' | 'map' | 'tracks' | 'tools' | 'compass' | 'converter' | 'beaufort' | 'cubicador' | 'seabag'
 
 /** Hash de cada vista: permite volver con el botón "atrás" y abrir una vista directo desde la PWA. */
 export const VIEW_HASH: Record<ViewId, string> = {
@@ -18,6 +18,7 @@ export const VIEW_HASH: Record<ViewId, string> = {
   converter: '#/conversor',
   beaufort: '#/beaufort',
   cubicador: '#/cubicador',
+  seabag: '#/bolso',
 }
 
 export function viewFromHash(hash: string): ViewId {

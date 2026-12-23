@@ -4,6 +4,15 @@ Cambios de **Kit a Bordo** (antes *GPS Marino*), del más nuevo al más antiguo.
 
 Los números siguen el [versionado semántico](https://semver.org/lang/es/): `mayor.menor.parche`. Mientras la app esté en `0.x`, el número del medio sube con cada función nueva o cambio apreciable y el último con las correcciones. Las versiones anteriores a la 0.11.0 se numeraron después, a partir de la historia del proyecto.
 
+## [0.13.0] - 2026-12-23
+
+### Agregado
+
+- **Bolso de marea** (en Herramientas): la lista para preparar el viaje según la pesquería y los días de marea, con lo que hay que consultar en cada una, las tareas de antes, a bordo y al volver, y tus propios elementos. Suma **Para pedir** (lo pendiente del INIDEP, del buque y por consultar, para compartir), el **último vistazo** antes de cerrar el bolso y el aviso de **vencimientos** de la cédula de embarque y la revisión médica.
+
+### Cambiado
+- La fecha y la hora se eligen en un calendario y un selector propios, con botones grandes y los colores de cada tema (también el nocturno). Se pueden seguir escribiendo.
+
 ## [0.12.3] - 2026-12-02
 
 ### Corregido

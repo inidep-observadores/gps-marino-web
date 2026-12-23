@@ -6,6 +6,8 @@ import { DEFAULT_MARK_ICON, type WaypointInput } from '@gpsm/shared'
 import MarkGlyph from '@/components/marks/MarkGlyph.vue'
 import MarkColorPicker from '@/components/marks/MarkColorPicker.vue'
 import MarkIconPicker from '@/components/marks/MarkIconPicker.vue'
+import DateField from '@/components/ui/DateField.vue'
+import TimeField from '@/components/ui/TimeField.vue'
 import SegmentedControl from '@/components/ui/SegmentedControl.vue'
 import ToggleRow from '@/components/ui/ToggleRow.vue'
 import { useCloseGuard } from '@/components/ui/sheetGuard'
@@ -174,16 +176,16 @@ const err = (f: FormField) => errors.value[f]
     <section class="panel-section">
       <h3 class="eyebrow">{{ t('waypointForm.record') }}</h3>
       <div class="grid grid-cols-2 gap-3">
-      <label class="field">
-        <span class="field-label">{{ t('gps.date') }}</span>
-        <input v-model="form.date" type="date" class="input numeric px-2.5 text-[0.9rem]!" :aria-invalid="!!err('date')" />
+      <div class="field max-[359px]:col-span-2">
+        <label class="field-label" for="waypoint-date">{{ t('gps.date') }}</label>
+        <DateField id="waypoint-date" v-model="form.date" :label="t('gps.date')" :invalid="!!err('date')" />
         <span v-if="err('date')" class="text-xs text-stop">{{ err('date') }}</span>
-      </label>
-      <label class="field">
-        <span class="field-label">{{ t('gps.time') }}</span>
-        <input v-model="form.time" type="time" step="1" class="input numeric px-2.5 text-[0.9rem]!" :aria-invalid="!!err('time')" />
+      </div>
+      <div class="field max-[359px]:col-span-2">
+        <label class="field-label" for="waypoint-time">{{ t('gps.time') }}</label>
+        <TimeField id="waypoint-time" v-model="form.time" :label="t('gps.time')" :invalid="!!err('time')" />
         <span v-if="err('time')" class="text-xs text-stop">{{ err('time') }}</span>
-      </label>
+      </div>
       <label class="field">
         <span class="field-label">{{ t('gps.speed') }} ({{ t('units.kn') }})</span>
         <input v-model="form.speed" class="input numeric" inputmode="decimal" :aria-invalid="!!err('speed')" />

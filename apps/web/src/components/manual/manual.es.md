@@ -18,7 +18,7 @@ Se usa desde el teléfono, la tablet o la computadora, **también sin Internet**
 8. [Capas, mapas sin conexión y configuración](#8-capas-mapas-sin-conexión-y-configuración)
 9. [Viento y pronóstico](#9-viento-y-pronóstico)
 10. [Derrotas](#10-derrotas)
-11. [Herramientas: Brújula, Conversor y Beaufort](#11-herramientas-brújula-conversor-y-beaufort)
+11. [Herramientas](#11-herramientas)
 12. [Cubicador: primeros pasos](#12-cubicador-primeros-pasos)
 13. [Cubicador: buques, pozos y factor de captura](#13-cubicador-buques-pozos-y-factor-de-captura)
 14. [Cubicador: figuras y piezas](#14-cubicador-figuras-y-piezas)
@@ -41,7 +41,7 @@ Se usa desde el teléfono, la tablet o la computadora, **también sin Internet**
 | **Ubicaciones** | La lista de posiciones guardadas: buscarlas, editarlas, exportarlas y respaldarlas |
 | **Mapa** | El buque, las ubicaciones, las áreas, el viento, la medición de distancias y la grabación de derrotas |
 | **Derrotas** | Los recorridos grabados o importados, con reproducción en el mapa |
-| **Herramientas** | Brújula, conversor de unidades, escala de Beaufort y Cubicador de pozos |
+| **Herramientas** | Bolso de marea, brújula, conversor de unidades, escala de Beaufort y Cubicador de pozos |
 
 ### Sin Internet y sin cuentas
 
@@ -204,7 +204,7 @@ Cada fila muestra el ícono, la fecha y hora, la descripción y la posición; a 
 | Arriba | **Navegar hacia aquí** y **Añadir a la ruta** |
 | Descripción | El nombre que se ve en la lista y en el mapa |
 | Posición | Latitud y longitud |
-| Datos del registro | Fecha, hora, velocidad y rumbo |
+| Datos del registro | Fecha, hora, velocidad y rumbo. La fecha y la hora se escriben (las barras y los dos puntos se ponen solos) o se eligen con el botón del calendario o del reloj |
 | Marca en el mapa | Color, ícono y si es visible en el mapa |
 | Abajo | **Eliminar**, **Cancelar** y **Guardar** |
 
@@ -407,9 +407,42 @@ Si el GPS se apaga, la derrota se cierra. Con la pantalla apagada no se registra
 
 En el mapa aparece un reproductor: **reproducir y pausar**, un deslizador para moverse en el tiempo, **−** y **+** para la velocidad, **seguir al buque** y cerrar. Muestra la posición, la velocidad y el rumbo de cada instante; lo recorrido se ve continuo y lo que falta, punteado.
 
-## 11. Herramientas: Brújula, Conversor y Beaufort
+## 11. Herramientas
 
-La pestaña **Herramientas** reúne la brújula, el conversor, la escala de Beaufort y el [Cubicador](#12-cubicador-primeros-pasos).
+La pestaña **Herramientas** reúne el bolso de marea, la brújula, el conversor, la escala de Beaufort y el [Cubicador](#12-cubicador-primeros-pasos).
+
+### Bolso de marea
+
+La lista para preparar el viaje y no olvidar nada. Funciona sin Internet.
+
+<img src="img/bolso.jpg" alt="El bolso de marea con el avance, los momentos, los filtros y los elementos por categoría" width="300">
+
+La primera vez elige la **pesquería**, los **días estimados**, la **fecha de salida** (opcional) y si **viajas en avión**, y toca **Armar mi lista**. Las cantidades que dependen de la duración se calculan solas y, si viajas en avión, los elementos con reglas de equipaje lo avisan.
+
+| En la pantalla | Qué es |
+| :--- | :--- |
+| **Tarjeta de arriba** | Cuánto falta. El **lápiz** cambia los datos de la marea sin perder lo marcado |
+| **Antes, Bolso, A bordo, Al volver** | La lista del bolso y las tareas de cada momento |
+| **Falta / Todo** | Solo lo que todavía no guardaste, o la lista completa |
+| **Consultar** | Lo que hay que averiguar en cada marea: quién lo provee o si corresponde llevarlo |
+| **INIDEP / Buque** | Quién lo entrega. Sin etiqueta, lo pones tú |
+| **Agregar** | Un elemento propio, para todas las mareas o solo para esa pesquería |
+
+Antes de salir ayudan dos botones de la tarjeta de arriba:
+
+- **Para pedir:** lo que falta y depende de otros, separado en INIDEP, buque y consultas. **Compartir** manda la lista como texto (o la copia, si el dispositivo no puede compartir).
+- **Último vistazo:** solo lo que queda por guardar, en grande, para repasar antes de cerrar el bolso.
+
+En **Antes** se cargan los **vencimientos** de la cédula de embarque y la revisión médica. La app estima el regreso con la **fecha de salida** (opcional) y los días de marea, o desde hoy si no la cargas, y avisa en rojo si algo vence antes. Cada fecha se escribe o se elige en el calendario; «Borrar» la quita.
+
+Toca un elemento para marcarlo como guardado. Con el botón **⋮** de la derecha puedes cambiar la cantidad o dejar de llevarlo:
+
+- **No lo llevo esta marea:** por ejemplo, porque el buque provee las sábanas.
+- **No lo llevo nunca:** tampoco aparece en las próximas mareas.
+
+Lo que no llevas queda al final de la lista: tócalo para devolverlo.
+
+Para preparar el viaje siguiente, toca la **flecha circular** (**Nueva marea**): se borran las marcas y se conservan los vencimientos, tus elementos, tus cantidades y lo que no llevas nunca. Todo entra en la [copia completa](#18-copias-de-seguridad-y-datos).
 
 ### Brújula
 

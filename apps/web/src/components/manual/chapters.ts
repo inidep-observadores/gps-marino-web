@@ -6,10 +6,11 @@ export const VIEW_CHAPTERS: Record<ViewId, string> = {
   waypoints: '6-ubicaciones',
   map: '7-el-mapa',
   tracks: '10-derrotas',
-  tools: '11-herramientas-brújula-conversor-y-beaufort',
-  compass: '11-herramientas-brújula-conversor-y-beaufort',
-  converter: '11-herramientas-brújula-conversor-y-beaufort',
-  beaufort: '11-herramientas-brújula-conversor-y-beaufort',
+  tools: '11-herramientas',
+  compass: '11-herramientas',
+  converter: '11-herramientas',
+  beaufort: '11-herramientas',
+  seabag: '11-herramientas',
   cubicador: '12-cubicador-primeros-pasos',
 }
 

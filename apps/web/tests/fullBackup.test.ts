@@ -49,6 +49,7 @@ async function filled() {
   await a.settings.set('map.settings', { mapType: 'vector' })
   await a.settings.set('layers.windHeat', true)
   await a.settings.set('backup.lastAt', 111)
+  await a.settings.set('tools.seaBag', { v: 1, packed: ['id-card'] })
   await a.route.replace([{ name: 'Puerto', lat: -38, lon: -57, waypointId: null }])
   const vessel = await a.cubicador.createVessel({ name: 'Don Pedro', captureFactor: 850 })
   await a.cubicador.createHold(vessel.id, { name: 'Pozo 1', notes: 'proa' })
@@ -77,6 +78,7 @@ describe('copia completa', () => {
     expect((await b.tracks.points((await b.tracks.list())[0]!.id)).length).toBe(400)
     // La fecha de la última copia es de cada dispositivo
     expect(await b.settings.get('backup.lastAt', null)).toBe(999)
+    expect(await b.settings.get('tools.seaBag', null)).toEqual({ v: 1, packed: ['id-card'] })
     expect(to.map.get('gpsm.prefs.v1')).toBe('{"locale":"en","theme":"night"}')
     expect([...to.map.keys()].every((k) => DEVICE_KEYS.includes(k))).toBe(true)
   })
