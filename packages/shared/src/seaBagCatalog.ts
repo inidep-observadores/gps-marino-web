@@ -91,7 +91,7 @@ const COMMON: CatalogItem[] = [
     ['steel-ruler', 'Regla metálica', 'Steel ruler', { qty: '1', provider: 'inidep', note: ['Condrictios y calamar', 'Sharks, rays and squid'] }],
     ['caliper', 'Calibre plástico', 'Plastic caliper', { qty: '2', provider: 'inidep', note: ['Uno de repuesto', 'One as a spare'] }],
     ['hand-scale', 'Balanza de mano', 'Hand scale', { qty: '1', provider: 'inidep', note: ['Con pilas de repuesto si las usa', 'With spare batteries if it uses them'] }],
-    ['knife', 'Cuchillo con funda', 'Knife with sheath', { qty: '1', flight: 'checked' }],
+    ['knife', 'Cuchillo con funda', 'Knife with sheath', { qty: '1', provider: 'inidep', flight: 'checked' }],
     ['otolith-forceps', 'Pinzas para otolitos', 'Otolith forceps', { qty: '1', provider: 'inidep', flight: 'checked' }],
     ['dissecting-scissors', 'Tijera de disección', 'Dissecting scissors', { qty: '1', provider: 'inidep', flight: 'checked' }],
     ['envelopes', 'Sobres para otolitos y muestras', 'Envelopes for otoliths and samples', { provider: 'inidep', note: PER_PROTOCOL }],
